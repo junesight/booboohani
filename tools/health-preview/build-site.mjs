@@ -27,13 +27,13 @@ export async function buildSite({posts, output = path.join(siteRoot, "dist"), so
   const commit = sourceCommit || execFileSync("git", ["rev-parse", "HEAD"], {cwd: siteRoot, encoding: "utf8"}).trim();
   const modified = sourceDate || execFileSync("git", ["log", "-1", "--format=%cI"], {cwd: siteRoot, encoding: "utf8"}).trim();
   const source = await readFile(path.join(siteRoot, "index.html"), "utf8");
-  const cssVersions = new Map();
-  for (const file of ["styles.css", "health.css"]) {
-    cssVersions.set(file, createHash("sha256").update(await readFile(path.join(siteRoot, file))).digest("hex").slice(0, 12));
+  const assetVersions = new Map();
+  for (const file of ["styles.css", "health.css", "health-carousel.js"]) {
+    assetVersions.set(file, createHash("sha256").update(await readFile(path.join(siteRoot, file))).digest("hex").slice(0, 12));
   }
   const outputPage = (relative, html) => outputFile(directory, relative, html.replace(
-    /href=(["'])(\/?(?:styles|health)\.css)(?:\?[^"']*)?\1/g,
-    (_, quote, file) => `href=${quote}${file}?v=${cssVersions.get(file.replace(/^\//, ""))}${quote}`,
+    /(href|src)=(["'])(\/?(?:(?:styles|health)\.css|health-carousel\.js))(?:\?[^"']*)?\2/g,
+    (_, attribute, quote, file) => `${attribute}=${quote}${file}?v=${assetVersions.get(file.replace(/^\//, ""))}${quote}`,
   ));
   await rm(directory, {recursive: true, force: true});
   await mkdir(directory, {recursive: true});

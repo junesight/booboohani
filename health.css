@@ -9,8 +9,7 @@ body.health-public { background: var(--bg-soft); }
 .health-carousel-viewport { overflow-x: auto; container-type: inline-size; overscroll-behavior-x: contain; }
 .health-carousel-viewport[data-enhanced] { scrollbar-width: none; }
 .health-carousel-viewport[data-enhanced]::-webkit-scrollbar { display: none; }
-.health-carousel-track { display: flex; gap: 24px; align-items: stretch; }
-.health-carousel-track > .health-card { flex: 0 0 calc((100cqw - 72px) / 4); }
+.health-carousel-track { --carousel-rows: 1; --carousel-columns: 4; display: grid; grid-auto-flow: column; grid-template-rows: auto; grid-auto-columns: calc((100cqw - 72px) / 4); gap: 24px; align-items: stretch; }
 .health-carousel .health-card-copy { height: 174px; min-height: 174px; }
 .health-carousel h3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .health-carousel .health-category { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -22,8 +21,7 @@ body.health-public { background: var(--bg-soft); }
 .health-carousel-controls button:hover { border-color: var(--green); }
 .health-carousel-viewport:focus-visible, .health-carousel-controls button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 @media (max-width: 768px) {
-  .health-carousel-track { gap: 14px; }
-  .health-carousel-track > .health-card { flex-basis: calc((100cqw - 14px) / 2); }
+  .health-carousel-track { --carousel-rows: 2; --carousel-columns: 2; grid-template-rows: repeat(2, auto); grid-auto-columns: calc((100cqw - 14px) / 2); gap: 14px; }
   .health-carousel .health-card-copy { height: 174px; min-height: 174px; }
 }
 .health-card { min-width: 0; border: 1px solid var(--line); background: var(--paper); border-radius: 4px; overflow: hidden; transition: border-color .2s, box-shadow .2s; }

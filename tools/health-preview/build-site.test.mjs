@@ -38,6 +38,8 @@ test("production build generates indexable static category/detail pages, exclude
     const cssVersion = async (file) => createHash("sha256").update(await readFile(path.join(output, file))).digest("hex").slice(0, 12);
     const stylesVersion = await cssVersion("styles.css");
     const healthVersion = await cssVersion("health.css");
+    const carouselVersion = await cssVersion("health-carousel.js");
+    assert(home.includes(`src="/health-carousel.js?v=${carouselVersion}"`));
     for (const html of [home, list, article, await readFile(path.join(output, "care-spine.html"), "utf8")]) {
       assert(html.includes(`styles.css?v=${stylesVersion}`));
       assert(!html.includes("styles.css?v=1.9.11"));
