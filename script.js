@@ -1506,15 +1506,10 @@ document.addEventListener("keydown", (event) => {
     closeAdmissionModal();
   }
 
-  const promoModal = document.getElementById("promo-modal");
-  if (event.key === "Escape" && promoModal && !promoModal.hidden) {
-    closePromoModal();
-  }
 });
 
 // --- 브라우저 뒤로가기(History API) 모달 연동 로직 ---
 function isAnyModalOpen() {
-  const promoModal = document.getElementById("promo-modal");
   return (
     (modal && !modal.hidden) ||
     (scheduleModal && !scheduleModal.hidden) ||
@@ -1526,8 +1521,7 @@ function isAnyModalOpen() {
     (gongjinModal && !gongjinModal.hidden) ||
     (nonpayModal && !nonpayModal.hidden) ||
     (certModal && !certModal.hidden) ||
-    (admissionModal && !admissionModal.hidden) ||
-    (promoModal && !promoModal.hidden)
+    (admissionModal && !admissionModal.hidden)
   );
 }
 
@@ -1674,55 +1668,6 @@ document.addEventListener("DOMContentLoaded", () => {
     revealObserver.observe(el);
   });
   document.documentElement.classList.add("reveal-ready");
-});
-
-// --- 프로모션 공지 팝업 모달 관리 ---
-function closePromoModal() {
-  const promoModal = document.getElementById("promo-modal");
-  if (!promoModal) return;
-  promoModal.hidden = true;
-  if (!isAnyModalOpen()) {
-    document.body.classList.remove("modal-open");
-  }
-}
-
-function loadPromoImages() {
-  const promoImages = document.querySelectorAll("#promo-modal img[data-src]");
-
-  promoImages.forEach((image) => {
-    image.src = image.dataset.src;
-    image.removeAttribute("data-src");
-  });
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  const promoModal = document.getElementById("promo-modal");
-  const promoHideToday = document.getElementById("promo-hide-today");
-  const promoClose = document.getElementById("promo-close");
-
-  if (!promoModal) return;
-
-  // 오늘 하루 보지 않기 여부 검증 (새 프로모션 배너 갱신: v3)
-  const hideUntil = localStorage.getItem("promoHideUntil_v3");
-  const now = new Date().getTime();
-
-  if (!hideUntil || now > parseInt(hideUntil, 10)) {
-    loadPromoImages();
-    promoModal.hidden = false;
-    document.body.classList.add("modal-open");
-  }
-
-  // 닫기 버튼 이벤트
-  promoClose?.addEventListener("click", closePromoModal);
-
-  // 오늘 하루 보지 않기 버튼 이벤트
-  promoHideToday?.addEventListener("click", () => {
-    const midnight = new Date();
-    // 당일 자정(23시 59분 59초 999밀리초)으로 만료 타임스탬프 설정
-    midnight.setHours(23, 59, 59, 999);
-    localStorage.setItem("promoHideUntil_v3", midnight.getTime().toString());
-    closePromoModal();
-  });
 });
 
 // --- URL 해시를 기반으로 한 치료 모달 다이렉트 링킹 및 라우팅 ---
