@@ -5,6 +5,21 @@ import { categories, samplePosts, cleanBody, safeImage, cards, homeColumns, list
 
 const source = await readFile(new URL("../../index.html", import.meta.url), "utf8");
 
+test("ended drama promotion is removed while other homepage modals remain", async () => {
+  const script = await readFile(new URL("../../script.js", import.meta.url), "utf8");
+  const css = await readFile(new URL("../../styles.css", import.meta.url), "utf8");
+  for (const text of [source, script, css]) {
+    assert(!text.includes("promo-modal"));
+    assert(!text.includes("promoHideUntil_v3"));
+    assert(!text.includes("closePromoModal"));
+  }
+  assert(!source.includes("drama-popup.webp"));
+  for (const id of ["doctor-modal", "schedule-modal", "yakchim-modal", "hanyak-modal", "linda-modal", "gongjin-modal", "admission-modal", "cert-modal", "nonpay-modal"]) {
+    assert(source.includes(`id="${id}"`), id);
+  }
+  assert((await readFile(new URL("../../assets/drama-popup.webp", import.meta.url))).length > 0);
+});
+
 test("all seven categories and four labelled sample cards", () => {
   assert.equal(categories.length, 7);
   assert.equal(samplePosts().length, 4);
