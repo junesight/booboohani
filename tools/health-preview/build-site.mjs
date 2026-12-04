@@ -30,11 +30,11 @@ export async function buildSite({posts, shorts, output = path.join(siteRoot, "di
   const modified = sourceDate || execFileSync("git", ["log", "-1", "--format=%cI"], {cwd: siteRoot, encoding: "utf8"}).trim();
   const source = await readFile(path.join(siteRoot, "index.html"), "utf8");
   const assetVersions = new Map();
-  for (const file of ["styles.css", "health.css", "health-carousel.js", "health-shorts.js"]) {
+  for (const file of ["styles.css", "health.css", "health-carousel.js", "health-shorts.js", "health-public.js"]) {
     assetVersions.set(file, createHash("sha256").update(await readFile(path.join(siteRoot, file))).digest("hex").slice(0, 12));
   }
   const outputPage = (relative, html) => outputFile(directory, relative, html.replace(
-    /(href|src)=(["'])(\/?(?:(?:styles|health)\.css|health-(?:carousel|shorts)\.js))(?:\?[^"']*)?\2/g,
+    /(href|src)=(["'])(\/?(?:(?:styles|health)\.css|health-(?:carousel|shorts|public)\.js))(?:\?[^"']*)?\2/g,
     (_, attribute, quote, file) => `${attribute}=${quote}${file}?v=${assetVersions.get(file.replace(/^\//, ""))}${quote}`,
   ));
   await rm(directory, {recursive: true, force: true});
@@ -55,7 +55,7 @@ export async function buildSite({posts, shorts, output = path.join(siteRoot, "di
   await outputPage("index.html", withMobileContact(home, source));
   await outputFile(directory, "health-vendor/lucide.js", await readFile(path.join(siteRoot, "tools/health-preview/node_modules/lucide/dist/umd/lucide.min.js")));
 
-  const searchData = articles.map((post) => ({id: post.id, title: post.title, category: post.category, categoryLabel: categoryName(post.category), coverThumb: post.coverThumb || post.cover, coverAlt: post.coverAlt, searchText: `${post.title} ${plainText(post.html)}`}));
+  const searchData = articles.map((post, index) => ({id: post.id, title: post.title, category: post.category, categoryLabel: categoryName(post.category), coverThumb: post.coverThumb || post.cover, coverAlt: post.coverAlt, isNew: index < 3, searchText: `${post.title} ${plainText(post.html)}`}));
   const latestDate = (items) => [modified, ...items.map((post) => post.updatedAt)].sort().at(-1).slice(0, 10);
   const addedUrls = [];
   for (const category of ["", ...categories.map(([id]) => id)]) {
