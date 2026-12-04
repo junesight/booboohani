@@ -19,8 +19,7 @@
     let last = 0;
     let layoutKey = "";
 
-    // Even-length cycles keep odd article counts aligned across the two mobile rows.
-    const cycle = originals.length % 2 ? [...originals, ...originals] : originals;
+    const cycle = originals;
     const copyCard = (card, side) => {
       const copy = card.cloneNode(true);
       copy.setAttribute("aria-hidden", "true");
@@ -29,7 +28,7 @@
       return copy;
     };
     track.prepend(...cycle.map((card) => copyCard(card, "before")));
-    track.append(...cycle.slice(originals.length).map((card) => copyCard(card, "fill")), ...cycle.map((card) => copyCard(card, "after")));
+    track.append(...cycle.map((card) => copyCard(card, "after")));
     viewport.dataset.enhanced = "";
     const updateToggle = () => {
       const label = paused ? "자동 넘김 재생" : "자동 넘김 일시정지";
@@ -93,7 +92,7 @@
       const blocked = paused || hovered || touching || (keyboardMode && carousel.contains(document.activeElement)) || now < resumeAt || document.hidden || !inView || controls.hidden;
       if (blocked) position = viewport.scrollLeft;
       else {
-        position += elapsed * 36 / 1000;
+        position -= elapsed * 36 / 1000;
         if (position <= 0) position += period;
         if (position >= period * 2) position -= period;
         viewport.scrollLeft = position;

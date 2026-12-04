@@ -82,7 +82,7 @@ test("list filters render server-side without JavaScript", () => {
 
 test("listing heading keeps the all title and uses only the selected category name", () => {
   const all = listPage(source, samplePosts(), new URL("http://localhost/health.html"));
-  assert(all.includes("<h1>건강 정보 및 칼럼</h1>"));
+  assert(all.includes("<h1>건강 정보 컨텐츠</h1>"));
   for (const [id, label] of categories) {
     const html = listPage(source, samplePosts(), new URL(`http://localhost/health.html?category=${id}`));
     assert(html.includes(`<h1>${label.replaceAll("&", "&amp;")}</h1>`));
