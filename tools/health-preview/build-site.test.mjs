@@ -39,6 +39,8 @@ test("production build generates indexable static category/detail pages, exclude
     const stylesVersion = await cssVersion("styles.css");
     const healthVersion = await cssVersion("health.css");
     const carouselVersion = await cssVersion("health-carousel.js");
+    const scriptVersion = await cssVersion("script.js");
+    assert(home.includes(`src="script.js?v=${scriptVersion}"`));
     assert(home.includes(`src="/health-carousel.js?v=${carouselVersion}"`));
     for (const html of [home, list, article, await readFile(path.join(output, "care-spine.html"), "utf8")]) {
       assert(html.includes(`styles.css?v=${stylesVersion}`));
