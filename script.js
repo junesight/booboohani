@@ -1601,6 +1601,8 @@ function closeAllModals() {
 }
 
 window.addEventListener("popstate", (event) => {
+  // Shorts owns its open/close traversal, including the pending close-button Back.
+  if (event.state?.clinicShortsPlayer || document.getElementById("health-shorts-player")?.dataset.shortsHistory === "active") return;
   if (isPoppingAllStates) {
     if (event.state && event.state.modalOpen) {
       try {

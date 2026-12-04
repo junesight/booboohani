@@ -33,11 +33,11 @@ export async function buildSite({posts, shorts, output = path.join(siteRoot, "di
   const modified = sourceDate || execFileSync("git", ["log", "-1", "--format=%cI"], {cwd: siteRoot, encoding: "utf8"}).trim();
   const source = await readFile(path.join(siteRoot, "index.html"), "utf8");
   const assetVersions = new Map();
-  for (const file of ["styles.css", "health.css", "health-carousel.js", "health-shorts.js", "health-public.js", "clinic-analytics.js"]) {
+  for (const file of ["styles.css", "script.js", "health.css", "health-carousel.js", "health-shorts.js", "health-public.js", "clinic-analytics.js"]) {
     assetVersions.set(file, createHash("sha256").update(await readFile(path.join(siteRoot, file))).digest("hex").slice(0, 12));
   }
   const outputPage = (relative, html) => outputFile(directory, relative, withAnalytics(html, analyticsToken).replace(
-    /(href|src)=(["'])(\/?(?:(?:styles|health)\.css|health-(?:carousel|shorts|public)\.js|clinic-analytics\.js))(?:\?[^"']*)?\2/g,
+    /(href|src)=(["'])(\/?(?:(?:styles|health)\.css|script\.js|health-(?:carousel|shorts|public)\.js|clinic-analytics\.js))(?:\?[^"']*)?\2/g,
     (_, attribute, quote, file) => `${attribute}=${quote}${file}?v=${assetVersions.get(file.replace(/^\//, ""))}${quote}`,
   ));
   await rm(directory, {recursive: true, force: true});
