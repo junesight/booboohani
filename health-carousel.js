@@ -1,9 +1,6 @@
 (() => {
-  const hoverGroups = new WeakMap();
+  const player = document.getElementById("health-shorts-player");
   document.querySelectorAll(".health-carousel").forEach((carousel) => {
-    const group = carousel.closest(".health-home-content") || carousel;
-    if (!hoverGroups.has(group)) hoverGroups.set(group, {hovered: false});
-    const groupState = hoverGroups.get(group);
     const viewport = carousel.querySelector(".health-carousel-viewport");
     const track = carousel.querySelector(".health-carousel-track");
     const originals = [...track.children];
@@ -13,6 +10,7 @@
     const hoverCapable = matchMedia("(hover: hover) and (pointer: fine)");
     let paused = motion.matches;
     let keyboardMode = false;
+    let hovered = false;
     let touching = false;
     let activeTouch = false;
     let inView = false;
@@ -61,8 +59,8 @@
     new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; }).observe(viewport);
     document.addEventListener("keydown", () => { keyboardMode = true; });
     document.addEventListener("pointerdown", () => { keyboardMode = false; }, true);
-    carousel.addEventListener("pointerenter", (event) => { if (hoverCapable.matches && event.pointerType === "mouse") groupState.hovered = true; });
-    carousel.addEventListener("pointerleave", () => { groupState.hovered = false; });
+    carousel.addEventListener("pointerenter", (event) => { if (hoverCapable.matches && event.pointerType === "mouse") hovered = true; });
+    carousel.addEventListener("pointerleave", () => { hovered = false; });
     viewport.addEventListener("pointerdown", () => { touching = true; });
     viewport.addEventListener("touchstart", () => { activeTouch = touching = true; }, {passive: true});
     const releaseTouch = (event) => {
@@ -92,7 +90,7 @@
     const frame = (now) => {
       const elapsed = last ? Math.min(now - last, 80) : 0;
       last = now;
-      const blocked = paused || groupState.hovered || touching || (keyboardMode && carousel.contains(document.activeElement)) || now < resumeAt || document.hidden || !inView || controls.hidden;
+      const blocked = paused || hovered || touching || player?.open || (keyboardMode && carousel.contains(document.activeElement)) || now < resumeAt || document.hidden || !inView || controls.hidden;
       if (blocked) position = viewport.scrollLeft;
       else {
         position += elapsed * 36 / 1000;

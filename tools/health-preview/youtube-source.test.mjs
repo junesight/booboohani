@@ -4,7 +4,7 @@ import {readFile, mkdtemp, rm} from "node:fs/promises";
 import path from "node:path";
 import {tmpdir} from "node:os";
 import {parseShortsPage, normalizeShorts, fetchShorts} from "./youtube-source.mjs";
-import {homeContent, listPage, samplePosts} from "./content.mjs";
+import {homeContent, listPage, samplePosts, shortsPlayer} from "./content.mjs";
 import {buildSite} from "./build-site.mjs";
 
 const source = await readFile(new URL("../../index.html", import.meta.url), "utf8");
@@ -37,6 +37,17 @@ test("home renders two independent single-row tracks, twenty items each and one 
   assert(html.includes('id="home-shorts-title">숏폼'));
 });
 
+test("Shorts player is lazy, unique on both public surfaces and absent without videos", () => {
+  assert.equal(shortsPlayer([]), "");
+  for (const html of [homeContent(posts, shorts), listPage(source, posts, new URL("https://booboo.co.kr/health.html"), {shorts})]) {
+    assert.equal((html.match(/id="health-shorts-player"/g) || []).length, 1);
+    assert(html.includes('aria-label="영상 닫기"'));
+    assert(html.includes('src="/health-shorts.js"'));
+    assert(!html.includes("<iframe"), "no player request until user click");
+    assert(html.includes('href="https://www.youtube.com/shorts/video000000"'));
+  }
+});
+
 test("server-rendered eight-item lists retain the other section's page with no JavaScript", () => {
   const html = listPage(source, posts, new URL("https://booboo.co.kr/health.html?page=2&shorts_page=2"), {staticMode: true, shorts});
   assert.equal((html.match(/class="health-card"/g) || []).length, 8);
@@ -56,6 +67,8 @@ test("static build includes both pagination combinations, unchanged content has 
     assert.equal(built.manifest.shortsCount, 25);
     const html = await readFile(path.join(output, "health/page/2-shorts-3.html"), "utf8");
     assert(html.includes('/shorts/video000016'));
+    assert(html.includes('/health-shorts.js?v='));
+    assert((await readFile(path.join(output, "health-shorts.js"), "utf8")).includes("autoplay=1&playsinline=1"));
     assert.equal((await buildSite(options)).manifest.contentDigest, built.manifest.contentDigest);
     assert.notEqual((await buildSite({...options, shorts: shorts.slice(1)})).manifest.contentDigest, built.manifest.contentDigest);
   } finally {await rm(output, {recursive: true, force: true});}
