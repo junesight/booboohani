@@ -33,8 +33,8 @@ test("home renders two independent single-row tracks, twenty items each and one 
   assert.equal((html.match(/class="health-carousel-track"/g) || []).length, 2);
   assert.equal((html.match(/class="health-card health-short-card"/g) || []).length, 20);
   assert.equal((html.match(/src="\/health-carousel.js"/g) || []).length, 1);
-  assert(html.includes('id="home-columns-title">칼럼'));
-  assert(html.includes('id="home-shorts-title">숏폼'));
+  assert(html.includes('id="home-columns-title">부부한의원 칼럼'));
+  assert(html.includes('id="home-shorts-title">부부한의원 유튜브 쇼츠'));
 });
 
 test("Shorts player is lazy, unique on both public surfaces and absent without videos", () => {
@@ -50,6 +50,8 @@ test("Shorts player is lazy, unique on both public surfaces and absent without v
 
 test("server-rendered eight-item lists retain the other section's page with no JavaScript", () => {
   const html = listPage(source, posts, new URL("https://booboo.co.kr/health.html?page=2&shorts_page=2"), {staticMode: true, shorts});
+  assert(html.includes('id="columns-title">부부한의원 칼럼'));
+  assert(html.includes('id="shorts-title">부부한의원 유튜브 쇼츠'));
   assert.equal((html.match(/class="health-card"/g) || []).length, 8);
   assert.equal((html.match(/class="health-card health-short-card"/g) || []).length, 8);
   assert(html.includes('href="/health/page/3-shorts-2.html#columns"'));
