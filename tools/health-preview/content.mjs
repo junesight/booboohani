@@ -56,8 +56,11 @@ export function publishedPosts(posts) {
   return posts.filter((p) => p.status === "published").sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }
 
-export function cards(posts) {
-  return posts.map((post) => `<article class="health-card"><a href="/health/${escapeHtml(post.id)}.html"><div class="health-card-image"><img src="${escapeHtml(post.coverThumb || post.cover)}" alt="${escapeHtml(post.coverAlt)}" width="600" height="600" loading="lazy" decoding="async">${post.sample ? '<span class="health-sample">예시</span>' : ""}</div><div class="health-card-copy"><p class="health-category">${escapeHtml(categoryName(post.category))}</p><h3>${escapeHtml(post.title)}</h3></div></a></article>`).join("");
+const newBadge = '<span class="health-new" aria-label="새 콘텐츠">NEW</span>';
+const latestIds = (items) => new Set(items.slice(0, 3).map((item) => item.id));
+
+export function cards(posts, {newIds = new Set()} = {}) {
+  return posts.map((post) => `<article class="health-card"><a href="/health/${escapeHtml(post.id)}.html"><div class="health-card-image"><img src="${escapeHtml(post.coverThumb || post.cover)}" alt="${escapeHtml(post.coverAlt)}" width="600" height="600" loading="lazy" decoding="async">${post.sample ? '<span class="health-sample">예시</span>' : ""}${newIds.has(post.id) ? newBadge : ""}</div><div class="health-card-copy"><p class="health-category">${escapeHtml(categoryName(post.category))}</p><h3>${escapeHtml(post.title)}</h3></div></a></article>`).join("");
 }
 
 export function mobileContactActions(source) {
@@ -73,8 +76,8 @@ export function withMobileContact(html, source) {
   return withMobileNavigation(html);
 }
 
-export function shortCards(items) {
-  return normalizeShorts(items).map((item) => `<article class="health-card health-short-card"><a href="https://www.youtube.com/shorts/${item.id}" target="_blank" rel="noopener noreferrer"><div class="health-card-image"><img src="${escapeHtml(item.thumbnail)}" alt="${escapeHtml(item.title)}" width="405" height="720" loading="lazy" decoding="async"><span class="health-short-play" aria-hidden="true">${icon("Play")}</span></div><div class="health-card-copy"><p class="health-category">YouTube Shorts</p><h3>${escapeHtml(item.title)}</h3></div></a></article>`).join("");
+export function shortCards(items, {newIds = new Set()} = {}) {
+  return normalizeShorts(items).map((item) => `<article class="health-card health-short-card"><a href="https://www.youtube.com/shorts/${item.id}" target="_blank" rel="noopener noreferrer"><div class="health-card-image"><img src="${escapeHtml(item.thumbnail)}" alt="${escapeHtml(item.title)}" width="405" height="720" loading="lazy" decoding="async">${newIds.has(item.id) ? newBadge : ""}<span class="health-short-play" aria-hidden="true">${icon("Play")}</span></div><div class="health-card-copy"><p class="health-category">YouTube Shorts</p><h3>${escapeHtml(item.title)}</h3></div></a></article>`).join("");
 }
 
 export function shortsPlayer(items) {
@@ -89,11 +92,12 @@ function carousel(markup, label) {
 export function homeColumns(posts, {script = true} = {}) {
   const latest = publishedPosts(posts).slice(0, 20);
   if (!latest.length) return '<p class="health-empty-inline">등록된 글이 없습니다.</p>';
-  return carousel(cards(latest), "칼럼") + (script ? '<script src="/health-carousel.js" defer></script>' : "");
+  return carousel(cards(latest, {newIds: latestIds(latest)}), "칼럼") + (script ? '<script src="/health-carousel.js" defer></script>' : "");
 }
 
 export function homeContent(posts, shorts = []) {
-  return `<div class="health-home-content"><section aria-labelledby="home-columns-title"><h3 class="health-part-title" id="home-columns-title">부부한의원 칼럼</h3>${homeColumns(posts, {script: false})}</section><section aria-labelledby="home-shorts-title"><h3 class="health-part-title" id="home-shorts-title">부부한의원 유튜브 쇼츠</h3>${shorts.length ? carousel(shortCards(shorts.slice(0, 20)), "숏폼") : '<p class="health-empty-inline">등록된 숏폼이 없습니다.</p>'}</section></div>${shortsPlayer(shorts)}<script src="/health-carousel.js" defer></script>`;
+  shorts = normalizeShorts(shorts);
+  return `<div class="health-home-content"><section aria-labelledby="home-columns-title"><h3 class="health-part-title" id="home-columns-title">부부한의원 칼럼</h3>${homeColumns(posts, {script: false})}</section><section aria-labelledby="home-shorts-title"><h3 class="health-part-title" id="home-shorts-title">부부한의원 유튜브 쇼츠</h3>${shorts.length ? carousel(shortCards(shorts.slice(0, 20), {newIds: latestIds(shorts)}), "숏폼") : '<p class="health-empty-inline">등록된 숏폼이 없습니다.</p>'}</section></div>${shortsPlayer(shorts)}<script src="/health-carousel.js" defer></script>`;
 }
 
 export function shell(source, { title, description, path, body, schema = null, production = false }) {
@@ -115,7 +119,8 @@ export function listingPath(category = "", page = 1, shortsPage = 1) {
 export function listPage(source, posts, url, options = {}) {
   const category = categories.some(([id]) => id === url.searchParams.get("category")) ? url.searchParams.get("category") : "";
   const query = (url.searchParams.get("q") || "").trim().slice(0, 100);
-  const filtered = publishedPosts(posts).filter((p) => (!category || p.category === category) && (!query || `${p.title} ${plainText(p.html)}`.toLowerCase().includes(query.toLowerCase())));
+  const ordered = publishedPosts(posts);
+  const filtered = ordered.filter((p) => (!category || p.category === category) && (!query || `${p.title} ${plainText(p.html)}`.toLowerCase().includes(query.toLowerCase())));
   const pageCount = Math.max(1, Math.ceil(filtered.length / 8));
   const page = Math.min(pageCount, Math.max(1, Number.parseInt(url.searchParams.get("page"), 10) || 1));
   const shorts = normalizeShorts(options.shorts || []);
@@ -124,10 +129,10 @@ export function listPage(source, posts, url, options = {}) {
   const link = (cat, p = 1, s = 1) => options.staticMode ? listingPath(cat, p, s) : `/health.html?${new URLSearchParams({ ...(cat ? { category: cat } : {}), ...(query ? { q: query } : {}), ...(p > 1 ? { page: String(p) } : {}), ...(s > 1 ? { shorts_page: String(s) } : {}) })}`;
   const title = `${category ? `${categoryName(category)} · ` : ""}건강 정보 컨텐츠${page > 1 ? ` · 칼럼 ${page}페이지` : ""}${shortsPage > 1 ? ` · 숏폼 ${shortsPage}페이지` : ""}`;
   const heading = category ? categoryName(category) : "건강 정보 컨텐츠";
-  const results = filtered.length ? `<div class="health-grid">${cards(filtered.slice((page-1)*8, page*8))}</div>` : '<div class="health-empty"><h2>등록된 글이 없습니다.</h2><a href="/health.html">전체 글 보기</a></div>';
+  const results = filtered.length ? `<div class="health-grid">${cards(filtered.slice((page-1)*8, page*8), {newIds: latestIds(ordered)})}</div>` : '<div class="health-empty"><h2>등록된 글이 없습니다.</h2><a href="/health.html">전체 글 보기</a></div>';
   const pager = (total, current, label, href) => total > 1 ? `<nav class="health-pagination" aria-label="${label} 페이지">${Array.from({length: total}, (_, i) => `<a href="${escapeHtml(href(i+1))}" ${current === i+1 ? 'aria-current="page"' : ""} aria-label="${label} ${i+1}페이지">${i+1}</a>`).join("")}</nav>` : "";
   const pagination = pager(pageCount, page, "칼럼", (p) => `${link(category, p, shortsPage)}#columns`);
-  const shortsSection = `<section class="health-content-section" id="shorts" aria-labelledby="shorts-title"><h2 class="health-part-title" id="shorts-title">부부한의원 유튜브 쇼츠</h2><p class="health-content-count">전체 ${shorts.length}개</p>${shorts.length ? `<div class="health-grid">${shortCards(shorts.slice((shortsPage-1)*8, shortsPage*8))}</div>` : '<p class="health-empty-inline">등록된 숏폼이 없습니다.</p>'}${pager(shortsCount, shortsPage, "숏폼", (s) => `${link(category, page, s)}#shorts`)}</section>`;
+  const shortsSection = `<section class="health-content-section" id="shorts" aria-labelledby="shorts-title"><h2 class="health-part-title" id="shorts-title">부부한의원 유튜브 쇼츠</h2><p class="health-content-count">전체 ${shorts.length}개</p>${shorts.length ? `<div class="health-grid">${shortCards(shorts.slice((shortsPage-1)*8, shortsPage*8), {newIds: latestIds(shorts)})}</div>` : '<p class="health-empty-inline">등록된 숏폼이 없습니다.</p>'}${pager(shortsCount, shortsPage, "숏폼", (s) => `${link(category, page, s)}#shorts`)}</section>`;
   const body = `<main class="health-list-page section" data-health-category="${category}"><div class="health-page-heading"><div><p class="eyebrow">HEALTH & COLUMN</p><h1>${escapeHtml(heading)}</h1></div><a class="health-manage-link" href="/health-editor.html">글 관리</a></div><nav class="health-categories" aria-label="칼럼 카테고리">${[["", "전체"], ...categories].map(([id, label]) => `<a href="${escapeHtml(link(id))}" ${id === category ? 'aria-current="page"' : ""}>${escapeHtml(label)}</a>`).join("")}</nav><div class="health-list-tools"><p>전체 <strong id="health-result-count">${filtered.length}</strong>개</p><form role="search" action="${options.staticMode ? listingPath(category) : "/health.html"}">${category && !options.staticMode ? `<input type="hidden" name="category" value="${escapeHtml(category)}">` : ""}<input type="search" name="q" value="${escapeHtml(query)}" placeholder="검색어 입력" aria-label="칼럼 검색"><button type="submit" title="검색" aria-label="검색"><i data-lucide="search"></i></button></form></div><div id="health-results">${results}${pagination}</div></main><script src="/health-vendor/lucide.js"></script><script src="/health-public.js"></script>`;
   const contentBody = body.replace('<nav class="health-categories"', '<section class="health-content-section" id="columns" aria-labelledby="columns-title"><h2 class="health-part-title" id="columns-title">부부한의원 칼럼</h2><nav class="health-categories"').replace('</main>', `</section>${shortsSection}</main>${shortsPlayer(shorts)}`);
   return withMobileNavigation(shell(source, { title, description: category ? `부부한의원의 ${categoryName(category)} 건강 정보 컨텐츠과 유튜브 숏폼입니다.` : "부부한의원이 전하는 통증, 교통사고, 여성·소아, 소화·순환·자율신경, 다이어트, 치료 및 계절 건강 정보와 유튜브 숏폼입니다.", path: options.staticMode ? listingPath(category, page, shortsPage) : "/health.html", body: contentBody, production: options.production }));

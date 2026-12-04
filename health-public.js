@@ -39,6 +39,11 @@ if (window.lucide) window.lucide.createIcons();
       image.height = 600;
       image.loading = "lazy";
       media.append(image);
+      if (post.isNew) {
+        const badge = element("span", "health-new", "NEW");
+        badge.setAttribute("aria-label", "새 콘텐츠");
+        media.append(badge);
+      }
       const copy = element("div", "health-card-copy");
       copy.append(element("p", "health-category", post.categoryLabel), element("h3", "", post.title));
       link.append(media, copy);
