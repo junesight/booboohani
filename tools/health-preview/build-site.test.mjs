@@ -26,12 +26,12 @@ test("production build generates indexable static category/detail pages, exclude
     const list = await readFile(path.join(output, "health.html"), "utf8");
     assert(list.includes('content="index,follow"'));
     assert(list.includes('href="/health/category/pain.html"'));
-    assert(list.includes('href="/health/page/2.html"'));
+    assert(list.includes('href="/health/page/2.html#columns"'));
     assert(list.includes('https://booboohani-health.sanity.studio'));
     assert(list.includes('id="health-search-data"'));
-    assert.equal((list.match(/class="health-card"/g) || []).length, 12);
+    assert.equal((list.match(/class="health-card"/g) || []).length, 8);
     const next = await readFile(path.join(output, "health/page/2.html"), "utf8");
-    assert.equal((next.match(/class="health-card"/g) || []).length, 2);
+    assert.equal((next.match(/class="health-card"/g) || []).length, 6);
     const category = await readFile(path.join(output, "health/category/pain-page-2.html"), "utf8");
     assert(category.includes('href="https://booboo.co.kr/health/category/pain-page-2.html"'));
     const article = await readFile(path.join(output, "health/fixture-1.html"), "utf8");

@@ -5,7 +5,8 @@ import {execFileSync} from "node:child_process";
 import {createHash} from "node:crypto";
 import {XMLParser, XMLBuilder} from "fast-xml-parser";
 import settings from "../../health-config.json" with {type: "json"};
-import {categories, categoryName, homeColumns, publishedPosts, plainText, listingPath, listPage, articlePage, withMobileContact} from "./content.mjs";
+import {categories, categoryName, homeContent, publishedPosts, plainText, listingPath, listPage, articlePage, withMobileContact} from "./content.mjs";
+import {fetchShorts, normalizeShorts} from "./youtube-source.mjs";
 import {fetchSanityPosts, studioLinks} from "./sanity-source.mjs";
 import {scheduleEngine} from "./clinic-panel.mjs";
 
@@ -18,11 +19,12 @@ const outputFile = async (directory, relative, text) => {
 const jsonScript = (value) => JSON.stringify(value).replaceAll("<", "\\u003c");
 const copyFiles = ["styles.css", "script.js", "health.css", "health-public.js", "health-carousel.js", "mobile-navigation.js", "article-clinic.js", "article-toc.js", "robots.txt", "llms.txt", "CNAME"];
 
-export async function buildSite({posts, output = path.join(siteRoot, "dist"), sourceCommit, sourceDate, copyAssets = true} = {}) {
+export async function buildSite({posts, shorts, output = path.join(siteRoot, "dist"), sourceCommit, sourceDate, copyAssets = true} = {}) {
   const directory = path.resolve(output);
   if (directory === siteRoot || siteRoot.startsWith(directory + path.sep)) throw new Error("Build output must not overwrite the source directory.");
   if (!/^https:\/\/[a-z0-9-]+\.sanity\.studio$/.test(settings.studioUrl)) throw new Error("Set the verified HTTPS Studio URL before building production pages.");
   const articles = publishedPosts(posts === undefined ? await fetchSanityPosts() : posts).filter((post) => !post.sample);
+  const videos = normalizeShorts(shorts ?? (posts === undefined ? await fetchShorts() : []));
   if (articles.some((post) => post.cover.startsWith("/health-media/"))) throw new Error("Local preview uploads must not enter the production build.");
   const commit = sourceCommit || execFileSync("git", ["rev-parse", "HEAD"], {cwd: siteRoot, encoding: "utf8"}).trim();
   const modified = sourceDate || execFileSync("git", ["log", "-1", "--format=%cI"], {cwd: siteRoot, encoding: "utf8"}).trim();
@@ -47,7 +49,7 @@ export async function buildSite({posts, output = path.join(siteRoot, "dist"), so
     }
   }
   await outputFile(directory, ".nojekyll", "");
-  const homeCards = homeColumns(articles);
+  const homeCards = homeContent(articles, videos);
   if (!source.includes("<!-- HEALTH_CARDS_START -->")) throw new Error("Missing homepage article markers.");
   const home = source.replace(/<!-- HEALTH_CARDS_START -->[\s\S]*?<!-- HEALTH_CARDS_END -->/, `<!-- HEALTH_CARDS_START -->${homeCards}<!-- HEALTH_CARDS_END -->`);
   await outputPage("index.html", withMobileContact(home, source));
@@ -58,16 +60,19 @@ export async function buildSite({posts, output = path.join(siteRoot, "dist"), so
   const addedUrls = [];
   for (const category of ["", ...categories.map(([id]) => id)]) {
     const selected = articles.filter((post) => !category || post.category === category);
-    const count = Math.max(1, Math.ceil(selected.length / 12));
+    const count = Math.max(1, Math.ceil(selected.length / 8));
     for (let page = 1; page <= count; page++) {
-      const url = new URL("https://booboo.co.kr/health.html");
-      if (category) url.searchParams.set("category", category);
-      url.searchParams.set("page", String(page));
-      let html = listPage(source, articles, url, {staticMode: true, production: true});
-      html = studioLinks(html).replace('<script src="/health-public.js">', `<script id="health-search-data" type="application/json">${jsonScript(searchData)}</script><script src="/health-public.js">`);
-      const relative = listingPath(category, page);
-      await outputPage(relative.slice(1), html);
-      addedUrls.push({loc: `https://booboo.co.kr${relative}`, lastmod: latestDate(selected)});
+      for (let shortsPage = 1; shortsPage <= Math.max(1, Math.ceil(videos.length / 8)); shortsPage++) {
+        const url = new URL("https://booboo.co.kr/health.html");
+        if (category) url.searchParams.set("category", category);
+        url.searchParams.set("page", String(page));
+        url.searchParams.set("shorts_page", String(shortsPage));
+        let html = listPage(source, articles, url, {staticMode: true, production: true, shorts: videos});
+        html = studioLinks(html).replace('<script src="/health-public.js">', `<script id="health-search-data" type="application/json">${jsonScript(searchData)}</script><script src="/health-public.js">`);
+        const relative = listingPath(category, page, shortsPage);
+        await outputPage(relative.slice(1), html);
+        addedUrls.push({loc: `https://booboo.co.kr${relative}`, lastmod: latestDate(selected)});
+      }
     }
   }
   for (const post of articles) {
@@ -93,7 +98,7 @@ export async function buildSite({posts, output = path.join(siteRoot, "dist"), so
   }
   hash.update(commit);
   await hashFiles(directory);
-  const manifest = {version: 1, sourceCommit: commit, contentDigest: hash.digest("hex"), postCount: articles.length};
+  const manifest = {version: 1, sourceCommit: commit, contentDigest: hash.digest("hex"), postCount: articles.length, shortsCount: videos.length};
   await outputFile(directory, "health-manifest.json", JSON.stringify(manifest));
   return {directory, manifest, urls: addedUrls};
 }
@@ -108,5 +113,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     } catch { /* A missing/unreachable manifest must not prevent a valid new deployment. */ }
   }
   if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `changed=${changed}\n`);
-  console.log(JSON.stringify({output: result.directory, posts: result.manifest.postCount, changed, sourceCommit: result.manifest.sourceCommit}));
+  console.log(JSON.stringify({output: result.directory, posts: result.manifest.postCount, shorts: result.manifest.shortsCount, changed, sourceCommit: result.manifest.sourceCommit}));
 }

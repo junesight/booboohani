@@ -1,5 +1,9 @@
 (() => {
+  const hoverGroups = new WeakMap();
   document.querySelectorAll(".health-carousel").forEach((carousel) => {
+    const group = carousel.closest(".health-home-content") || carousel;
+    if (!hoverGroups.has(group)) hoverGroups.set(group, {hovered: false});
+    const groupState = hoverGroups.get(group);
     const viewport = carousel.querySelector(".health-carousel-viewport");
     const track = carousel.querySelector(".health-carousel-track");
     const originals = [...track.children];
@@ -9,7 +13,6 @@
     const hoverCapable = matchMedia("(hover: hover) and (pointer: fine)");
     let paused = motion.matches;
     let keyboardMode = false;
-    let hovered = false;
     let touching = false;
     let activeTouch = false;
     let inView = false;
@@ -19,8 +22,7 @@
     let last = 0;
     let layoutKey = "";
 
-    // Even-length cycles keep odd article counts aligned across the two mobile rows.
-    const cycle = originals.length % 2 ? [...originals, ...originals] : originals;
+    const cycle = originals;
     const copyCard = (card, side) => {
       const copy = card.cloneNode(true);
       copy.setAttribute("aria-hidden", "true");
@@ -29,7 +31,7 @@
       return copy;
     };
     track.prepend(...cycle.map((card) => copyCard(card, "before")));
-    track.append(...cycle.slice(originals.length).map((card) => copyCard(card, "fill")), ...cycle.map((card) => copyCard(card, "after")));
+    track.append(...cycle.map((card) => copyCard(card, "after")));
     viewport.dataset.enhanced = "";
     const updateToggle = () => {
       const label = paused ? "자동 넘김 재생" : "자동 넘김 일시정지";
@@ -59,8 +61,8 @@
     new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; }).observe(viewport);
     document.addEventListener("keydown", () => { keyboardMode = true; });
     document.addEventListener("pointerdown", () => { keyboardMode = false; }, true);
-    carousel.addEventListener("pointerenter", (event) => { if (hoverCapable.matches && event.pointerType === "mouse") hovered = true; });
-    carousel.addEventListener("pointerleave", () => { hovered = false; });
+    carousel.addEventListener("pointerenter", (event) => { if (hoverCapable.matches && event.pointerType === "mouse") groupState.hovered = true; });
+    carousel.addEventListener("pointerleave", () => { groupState.hovered = false; });
     viewport.addEventListener("pointerdown", () => { touching = true; });
     viewport.addEventListener("touchstart", () => { activeTouch = touching = true; }, {passive: true});
     const releaseTouch = (event) => {
@@ -90,7 +92,7 @@
     const frame = (now) => {
       const elapsed = last ? Math.min(now - last, 80) : 0;
       last = now;
-      const blocked = paused || hovered || touching || (keyboardMode && carousel.contains(document.activeElement)) || now < resumeAt || document.hidden || !inView || controls.hidden;
+      const blocked = paused || groupState.hovered || touching || (keyboardMode && carousel.contains(document.activeElement)) || now < resumeAt || document.hidden || !inView || controls.hidden;
       if (blocked) position = viewport.scrollLeft;
       else {
         position += elapsed * 36 / 1000;

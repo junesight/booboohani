@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 import { readFile, writeFile, mkdir, rename, stat } from "node:fs/promises";
 import { randomUUID, randomBytes } from "node:crypto";
 import sharp from "sharp";
-import { categories, samplePosts, publishedPosts, homeColumns, listPage, articlePage, cleanBody, plainText, safeImage, withMobileContact } from "./content.mjs";
+import { categories, samplePosts, publishedPosts, homeContent, listPage, articlePage, cleanBody, plainText, safeImage, withMobileContact } from "./content.mjs";
+import {fetchShorts} from "./youtube-source.mjs";
 import {scheduleEngine} from "./clinic-panel.mjs";
 import {fetchSanityPosts, studioLinks} from "./sanity-source.mjs";
 import settings from "../../health-config.json" with {type: "json"};
@@ -20,6 +21,16 @@ await mkdir(path.join(local, "uploads"), { recursive: true });
 try { await stat(store); } catch { await writeFile(store, JSON.stringify(samplePosts(), null, 2)); }
 
 const readPosts = async () => sanityMode ? fetchSanityPosts() : JSON.parse(await readFile(store, "utf8"));
+let shortsCache;
+let shortsExpires = 0;
+async function readShorts() {
+  if (!sanityMode) return [];
+  if (!shortsCache || Date.now() >= shortsExpires) {
+    shortsCache = await fetchShorts();
+    shortsExpires = Date.now() + 15 * 60 * 1000;
+  }
+  return shortsCache;
+}
 const savePosts = async (posts) => {
   const temp = `${store}.${randomUUID()}.tmp`;
   await writeFile(temp, JSON.stringify(posts, null, 2));
@@ -142,10 +153,10 @@ const server = http.createServer(async (req, res) => {
     if (route === "/" || route === "/index.html") {
       const source = await readFile(path.join(root, "index.html"), "utf8");
       const posts = await readPosts();
-      return send(res, 200, withMobileContact(source.replace(/<!-- HEALTH_CARDS_START -->[\s\S]*?<!-- HEALTH_CARDS_END -->/, `<!-- HEALTH_CARDS_START -->${homeColumns(posts)}<!-- HEALTH_CARDS_END -->`), source), "text/html; charset=utf-8");
+      return send(res, 200, withMobileContact(source.replace(/<!-- HEALTH_CARDS_START -->[\s\S]*?<!-- HEALTH_CARDS_END -->/, `<!-- HEALTH_CARDS_START -->${homeContent(posts, await readShorts())}<!-- HEALTH_CARDS_END -->`), source), "text/html; charset=utf-8");
     }
     if (route === "/health.html") {
-      const html = listPage(await readFile(path.join(root, "index.html"), "utf8"), await readPosts(), url);
+      const html = listPage(await readFile(path.join(root, "index.html"), "utf8"), await readPosts(), url, {shorts: await readShorts()});
       return send(res, 200, sanityMode ? studioLinks(html) : html, "text/html; charset=utf-8");
     }
     if (/^\/health\/[A-Za-z0-9_-]+\.html$/.test(route)) {
