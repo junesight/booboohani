@@ -10,7 +10,7 @@ const fixtureSource = await readFile(new URL("../../dist/index.html", import.met
 const fixtures = Array.from({length: 25}, (_, index) => ({...samplePosts()[0], id: `fixture-${index}`, title: `검증용 칼럼 ${index}`, publishedAt: new Date(Date.UTC(2026, 10, 1+index)).toISOString()}));
 const scroll = (page) => page.locator(".health-carousel-viewport").first().evaluate((el) => el.scrollLeft);
 async function open({width = 390, mobile = true, count = null, reducedMotion = "no-preference"} = {}) {
-  const page = await browser.newPage({viewport: {width, height: 1100}, isMobile: mobile, hasTouch: mobile, reducedMotion});
+  const page = await browser.newPage({viewport: {width, height: mobile ? 1100 : 2200}, isMobile: mobile, hasTouch: mobile, reducedMotion});
   await page.addInitScript(() => localStorage.setItem("promoHideUntil_v3", String(Date.now()+86400000)));
   // Isolate animation tests from unrelated external homepage load handlers.
   await page.route("**/*", (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
@@ -42,7 +42,7 @@ try {
     assert.equal(geometry.overflow, false);
     const start = await scroll(page);
     await page.waitForTimeout(650);
-    assert((await scroll(page)) < start-15, "autoplay advances rightward");
+    assert((await scroll(page)) > start+15, "autoplay advances leftward");
     if (width <= 768) {
       // Native touch focus used to suspend the carousel forever after a gesture.
       const gap = await page.locator(".health-carousel-viewport").first().evaluate((el) => {
@@ -57,7 +57,7 @@ try {
       await page.waitForTimeout(1450);
       const resumed = await scroll(page);
       await page.waitForTimeout(650);
-      assert((await scroll(page)) < resumed-15, "touch focus must not prevent autoplay resuming");
+      assert((await scroll(page)) > resumed+15, "touch focus must not prevent autoplay resuming");
       await page.locator('[data-carousel="pause"]').first().tap();
       const paused = await scroll(page);
       await page.waitForTimeout(1450);
@@ -65,13 +65,24 @@ try {
       await page.locator('[data-carousel="pause"]').first().tap();
       const playing = await scroll(page);
       await page.waitForTimeout(650);
-      assert((await scroll(page)) < playing-15, "touch play resumes despite button focus");
+      assert((await scroll(page)) > playing+15, "touch play resumes despite button focus");
     } else {
+      const bothScrolls = () => page.locator(".health-carousel-viewport").evaluateAll((elements) => elements.map((el) => el.scrollLeft));
       await page.locator(".health-carousel").first().hover();
-      const hovered = await scroll(page);
+      const hovered = await bothScrolls();
       await page.waitForTimeout(400);
-      assert(Math.abs((await scroll(page))-hovered) < 2);
+      const stopped = await bothScrolls();
+      assert(stopped.every((value, i) => Math.abs(value-hovered[i]) < 2), "hover over columns pauses both rows");
+      await page.locator(".health-carousel").nth(1).hover();
+      const shortsHovered = await bothScrolls();
+      await page.waitForTimeout(400);
+      assert((await bothScrolls()).every((value, i) => Math.abs(value-shortsHovered[i]) < 2), "hover over Shorts pauses both rows");
       await page.mouse.move(0, 0);
+      const unhovered = await bothScrolls();
+      await page.waitForTimeout(650);
+      const resumed = await bothScrolls();
+      assert(resumed.every((value, i) => value > unhovered[i]+15), "both rows resume together");
+      assert(Math.abs((resumed[0]-unhovered[0]) - (resumed[1]-unhovered[1])) < 2, "both rows travel the same distance after hover");
       await page.keyboard.press("Tab");
       await page.locator('.health-card:not([data-carousel-copy]) a').first().focus();
       const focused = await scroll(page);
@@ -86,7 +97,7 @@ try {
     const shortsViewport = shorts.locator(".health-carousel-viewport");
     const shortsStart = await shortsViewport.evaluate((el) => el.scrollLeft);
     await page.waitForTimeout(650);
-    assert((await shortsViewport.evaluate((el) => el.scrollLeft)) < shortsStart-15, "Shorts also autoplay rightward");
+    assert((await shortsViewport.evaluate((el) => el.scrollLeft)) > shortsStart+15, "Shorts also autoplay leftward");
     await page.screenshot({path: `/tmp/mobile-carousel-${width}.png`});
     console.log(JSON.stringify({width, ...geometry, interaction: "pass"}));
     await page.close();
