@@ -8,14 +8,19 @@ const {chromium} = await import(process.env.PLAYWRIGHT_PATH ? pathToFileURL(proc
 const directory = path.resolve("dist");
 const token = "0123456789abcdef0123456789abcdef";
 const loader = await readFile("clinic-analytics.js", "utf8");
+const realBeacon = process.env.CLOUDFLARE_BEACON_PATH ? await readFile(process.env.CLOUDFLARE_BEACON_PATH, "utf8") : null;
 const article = (await readdir(path.join(directory, "health"))).find((name) => name.endsWith(".html"));
 assert(article, "Build a local site containing at least one published article first.");
 const browser = await chromium.launch({headless: true, ...(process.env.CHROME_PATH ? {executablePath: process.env.CHROME_PATH} : {})});
 const types = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml"};
 
-async function setup(width, origin, configured = true) {
+async function setup(width, origin, configured = true, actualProvider = false) {
   const context = await browser.newContext({viewport: {width, height: 900}, reducedMotion: "reduce", serviceWorkers: "block"});
   const beaconRequests = [];
+  const reports = [];
+  await context.addInitScript(() => {
+    Object.defineProperty(document, "referrer", {get: () => "https://search.naver.com/search?query=PRIVATE_REFERRER_TEST#PRIVATE_HASH_TEST"});
+  });
   await context.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     if (url.origin === origin) {
@@ -33,11 +38,15 @@ async function setup(width, origin, configured = true) {
     }
     if (url.hostname === "static.cloudflareinsights.com") {
       beaconRequests.push(url.href);
-      return route.fulfill({contentType: "text/javascript", body: "/* provider stub: no metrics transmitted */"});
+      return route.fulfill({contentType: "text/javascript", headers: {"Access-Control-Allow-Origin": "*"}, body: actualProvider ? realBeacon : "/* provider stub: no metrics transmitted */"});
+    }
+    if (url.hostname === "cloudflareinsights.com") {
+      if (route.request().method() !== "OPTIONS") reports.push({url: url.href, body: route.request().postData() || ""});
+      return route.fulfill({status: 204, headers: {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST, OPTIONS"}, body: ""});
     }
     return route.abort();
   });
-  return {context, page: await context.newPage(), beaconRequests};
+  return {context, page: await context.newPage(), beaconRequests, reports};
 }
 
 try {
@@ -49,6 +58,7 @@ try {
       await page.goto(origin + route, {waitUntil: "load"});
       assert.equal(beaconRequests.length - before, 1, route);
       assert.equal(await page.locator("script[data-cf-beacon]").count(), 1);
+      assert.equal(await page.locator("script[data-cf-beacon]").getAttribute("type"), "module");
       const config = await page.locator("script[data-cf-beacon]").getAttribute("data-cf-beacon");
       assert.deepEqual(JSON.parse(config), {token, spa: false});
       assert.equal(await page.locator("#clinic-analytics-consent,[data-analytics-settings],iframe[src*=challenges]").count(), 0);
@@ -68,4 +78,27 @@ try {
     await context.close();
   }
   console.log("Cloudflare synthetic host/loader/browser checks passed; no metrics sent.");
+  if (realBeacon) {
+    const origin = "https://booboo.co.kr";
+    const {context, page, reports} = await setup(390, origin, true, true);
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(origin + "/health.html?q=PRIVATE_QUERY_TEST#PRIVATE_HASH_TEST", {waitUntil: "load"});
+    await page.waitForTimeout(3000);
+    await page.evaluate(() => {
+      history.replaceState(null, "", "/health.html?q=PRIVATE_SECOND_QUERY#PRIVATE_SECOND_HASH");
+      Object.defineProperty(document, "visibilityState", {get: () => "hidden", configurable: true});
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await page.waitForTimeout(1500);
+    assert.equal(errors.length, 0, errors.join("\n"));
+    assert(reports.length > 0, "actual module produces intercepted reports");
+    for (const report of reports) {
+      assert(!decodeURIComponent(report.body).includes("PRIVATE_"), "provider removes URL/referrer query strings and hashes");
+      assert(report.body.includes(token), "provider reads synthetic token through module script data attribute");
+    }
+    assert.equal(await page.evaluate(() => document.cookie), "", "no analytics cookies created");
+    console.log(JSON.stringify({actualProviderModule: "pass", interceptedReports: reports.length, queryAndHashExcluded: true, noCookies: true}));
+    await context.close();
+  }
 } finally { await browser.close(); }

@@ -25,6 +25,7 @@ test("loader never starts on HTTP, local, preview, invalid tokens or an existing
       createElement: () => ({setAttribute() {}}), head: {append: (node) => appended.push(node)},
     }});
     assert.equal(appended.length, expected, `${protocol}//${hostname}`);
+    if (expected) assert.equal(appended[0].type, "module", "matches the supplied Cloudflare installation snippet");
   }
 });
 test("Cloudflare requires a public beacon ID and never inserts a banner or touches verification/editor documents", () => {
