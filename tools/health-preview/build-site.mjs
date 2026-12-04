@@ -5,10 +5,12 @@ import {execFileSync} from "node:child_process";
 import {createHash} from "node:crypto";
 import {XMLParser, XMLBuilder} from "fast-xml-parser";
 import settings from "../../health-config.json" with {type: "json"};
+import analytics from "../../web-analytics-config.json" with {type: "json"};
 import {categories, categoryName, homeContent, publishedPosts, plainText, listingPath, listPage, articlePage, withMobileContact} from "./content.mjs";
 import {fetchShorts, normalizeShorts} from "./youtube-source.mjs";
 import {fetchSanityPosts, studioLinks} from "./sanity-source.mjs";
 import {scheduleEngine} from "./clinic-panel.mjs";
+import {withAnalytics, validateBeaconToken} from "./analytics.mjs";
 
 export const siteRoot = fileURLToPath(new URL("../../", import.meta.url));
 const outputFile = async (directory, relative, text) => {
@@ -17,9 +19,10 @@ const outputFile = async (directory, relative, text) => {
   await writeFile(file, text);
 };
 const jsonScript = (value) => JSON.stringify(value).replaceAll("<", "\\u003c");
-const copyFiles = ["styles.css", "script.js", "health.css", "health-public.js", "health-carousel.js", "health-shorts.js", "mobile-navigation.js", "article-clinic.js", "article-toc.js", "robots.txt", "llms.txt", "CNAME"];
+const copyFiles = ["styles.css", "script.js", "health.css", "health-public.js", "health-carousel.js", "health-shorts.js", "mobile-navigation.js", "article-clinic.js", "article-toc.js", "clinic-analytics.js", "robots.txt", "llms.txt", "CNAME"];
 
-export async function buildSite({posts, shorts, output = path.join(siteRoot, "dist"), sourceCommit, sourceDate, copyAssets = true} = {}) {
+export async function buildSite({posts, shorts, output = path.join(siteRoot, "dist"), sourceCommit, sourceDate, copyAssets = true, analyticsToken = analytics.beaconToken} = {}) {
+  validateBeaconToken(analyticsToken);
   const directory = path.resolve(output);
   if (directory === siteRoot || siteRoot.startsWith(directory + path.sep)) throw new Error("Build output must not overwrite the source directory.");
   if (!/^https:\/\/[a-z0-9-]+\.sanity\.studio$/.test(settings.studioUrl)) throw new Error("Set the verified HTTPS Studio URL before building production pages.");
@@ -30,11 +33,11 @@ export async function buildSite({posts, shorts, output = path.join(siteRoot, "di
   const modified = sourceDate || execFileSync("git", ["log", "-1", "--format=%cI"], {cwd: siteRoot, encoding: "utf8"}).trim();
   const source = await readFile(path.join(siteRoot, "index.html"), "utf8");
   const assetVersions = new Map();
-  for (const file of ["styles.css", "health.css", "health-carousel.js", "health-shorts.js", "health-public.js"]) {
+  for (const file of ["styles.css", "health.css", "health-carousel.js", "health-shorts.js", "health-public.js", "clinic-analytics.js"]) {
     assetVersions.set(file, createHash("sha256").update(await readFile(path.join(siteRoot, file))).digest("hex").slice(0, 12));
   }
-  const outputPage = (relative, html) => outputFile(directory, relative, html.replace(
-    /(href|src)=(["'])(\/?(?:(?:styles|health)\.css|health-(?:carousel|shorts|public)\.js))(?:\?[^"']*)?\2/g,
+  const outputPage = (relative, html) => outputFile(directory, relative, withAnalytics(html, analyticsToken).replace(
+    /(href|src)=(["'])(\/?(?:(?:styles|health)\.css|health-(?:carousel|shorts|public)\.js|clinic-analytics\.js))(?:\?[^"']*)?\2/g,
     (_, attribute, quote, file) => `${attribute}=${quote}${file}?v=${assetVersions.get(file.replace(/^\//, ""))}${quote}`,
   ));
   await rm(directory, {recursive: true, force: true});
