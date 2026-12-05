@@ -19,6 +19,10 @@ test("production build generates indexable static category/detail pages, exclude
     const result = await buildSite({...options, posts, output});
     assert.equal(result.manifest.postCount, 14);
     const home = await readFile(path.join(output, "index.html"), "utf8");
+    assert(home.includes('src="https://t1.kakaocdn.net/kakaomapweb/roughmap/loader/prod/roughmapLoader.js"'));
+    assert(!home.includes("https://ssl.daumcdn.net/dmaps/map_js_init/roughmapLoader.js"));
+    assert.equal((home.match(/class="daum_roughmap_loader_script"/g) || []).length, 1);
+    assert(home.includes('id="daumRoughmapContainer1557364853173"'));
     assert.equal((home.match(/class="health-card"/g) || []).length, 14);
     assert(home.includes('class="health-carousel-track"'));
     assert(!home.includes("sample-pain"));
