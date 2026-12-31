@@ -82,7 +82,7 @@ try {
     const view = await browser.newPage({ viewport: { width, height: 1000 } });
     const pageErrors = [];
     view.on("pageerror", (error) => pageErrors.push(error.message));
-    await view.addInitScript(() => { try { localStorage.setItem("promoHideUntil_v3", String(Date.now()+86400000)); } catch {} });
+    await view.addInitScript(() => { try { localStorage.setItem("promoHideUntil_2027_newyear", String(Date.now()+86400000)); } catch {} });
     for (const [name, route] of [["home", "/#health"], ["list", "/health.html"], ["editor", "/health-editor.html"]]) {
       await view.goto(origin + route, { waitUntil: "networkidle" });
       if (name === "home") { await view.locator("#health").scrollIntoViewIfNeeded(); await view.waitForTimeout(1300); }

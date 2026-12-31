@@ -11,7 +11,7 @@ const fixtures = Array.from({length: 25}, (_, index) => ({...samplePosts()[0], i
 const scroll = (page) => page.locator(".health-carousel-viewport").first().evaluate((el) => el.scrollLeft);
 async function open({width = 390, mobile = true, count = null, reducedMotion = "no-preference"} = {}) {
   const page = await browser.newPage({viewport: {width, height: mobile ? 1100 : 2200}, isMobile: mobile, hasTouch: mobile, reducedMotion});
-  await page.addInitScript(() => localStorage.setItem("promoHideUntil_v3", String(Date.now()+86400000)));
+  await page.addInitScript(() => localStorage.setItem("promoHideUntil_2027_newyear", String(Date.now()+86400000)));
   // Isolate animation tests from unrelated external homepage load handlers.
   await page.route("**/*", (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
   if (count !== null) {

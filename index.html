@@ -53,7 +53,7 @@
         rel="stylesheet"
       />
     </noscript>
-    <link rel="stylesheet" href="styles.css?v=1.9.11" />
+    <link rel="stylesheet" href="styles.css?v=1.9.12" />
     <link rel="stylesheet" href="health.css" />
     <!-- Structured Data (JSON-LD) - MedicalClinic / LocalBusiness -->
     <script type="application/ld+json">
@@ -2240,6 +2240,19 @@
       <a class="floating-button kakao" href="http://pf.kakao.com/_VlVkG/chat" target="_blank" rel="noreferrer"><img class="floating-icon" src="assets/floating-kakao.png" alt="카카오톡 일대일 상담 연결 아이콘" width="200" height="200" loading="lazy" /> 카톡 문의</a>
     </div>
 
-    <script src="script.js?v=1.9.11"></script>
+    <!-- 프로모션 공지 팝업 모달 -->
+    <div id="promo-modal" class="promo-modal" role="dialog" aria-modal="true" aria-label="2027년 새해 인사 팝업" hidden>
+      <div class="promo-modal-content">
+        <div class="promo-modal-body">
+          <img data-src="assets/newyear-2027-popup.webp" alt="2027년, 좋은 일이 더 많을 거예요! 건강한 일상과 행복한 내일을 위해 올해도 부부한의원이 함께하겠습니다. 새해 복 많이 받으세요." width="768" height="1024" decoding="async" loading="lazy" />
+        </div>
+        <div class="promo-modal-footer">
+          <button type="button" class="promo-hide-btn" id="promo-hide-today">오늘 하루 보지 않기</button>
+          <button type="button" class="promo-close-btn" id="promo-close">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js?v=1.9.12"></script>
   </body>
 </html>
