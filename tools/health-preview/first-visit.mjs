@@ -4,6 +4,7 @@ import {escapeHtml, shell} from "./content.mjs";
 import {icon, withMobileNavigation} from "./navigation.mjs";
 
 const path = "/first-visit.html";
+const url = "https://booboo.co.kr" + path;
 const topics = [
   ["booking", "CalendarDays", "예약·접수", "예약 없이도 접수 가능"],
   ["prepare", "IdCard", "준비물", "신분증과 검사 자료"],
@@ -18,6 +19,23 @@ export function visitSummary() {
     </div>
     ${topics.map(([id, symbol, title, hint]) => `<a href="${path}#${id}">${icon(symbol)}<strong>${title}</strong><span>${hint}</span></a>`).join("")}
   </section>`;
+}
+
+function bookingHours(doc) {
+  const table = DomUtils.findOne(node => node.attribs.class === "reservation-table", doc.children);
+  const notes = table && DomUtils.findOne(node => node.attribs.class === "time-list", table.parent.children);
+  if (!notes) throw new Error("Missing homepage booking information.");
+  const rows = DomUtils.findAll(node => node.name === "tr", table.children)
+    .map(row => DomUtils.findAll(node => node.name === "td", row.children).map(cell => DomUtils.textContent(cell).trim()))
+    .filter(row => row.length);
+  const rules = DomUtils.findAll(node => node.name === "li", notes.children);
+  if (rows.length !== 3 || rows.some(row => row.length !== 2) || rules.length !== 2) {
+    throw new Error("Check homepage booking hours and policies.");
+  }
+  return `<section class="visit-booking"><h2>예약 가능 시간</h2><div>
+    <dl>${rows.map(([day, times]) => `<div><dt>${escapeHtml(day)}</dt><dd>${escapeHtml(times)}</dd></div>`).join("")}</dl>
+    ${rules.map(rule => `<p>${escapeHtml(rule.children.map(child => child.name === "br" ? " " : DomUtils.textContent(child)).join(""))}</p>`).join("")}
+  </div></section>`;
 }
 
 export function firstVisitPage(source) {
@@ -37,10 +55,10 @@ export function firstVisitPage(source) {
     <h1>첫 방문 안내</h1>
     <section id="booking" class="visit-start">
       <div>
-        <h2>예약 없이도 접수 가능합니다.</h2>
-        <p>예약 환자가 많으면 기다리실 수 있습니다.</p>
-        <table aria-label="진료시간과 초진 접수 마감">
-          <thead><tr><th>구분</th><th>진료시간</th><th>초진 접수 마감</th></tr></thead>
+        <h2>예약 없이도 접수가 가능합니다.</h2>
+        <p>다만, 예약 환자가 많으면 대기가 길어질 수 있으니 양해 부탁드립니다.</p>
+        <table aria-label="진료시간과 접수 마감">
+          <thead><tr><th>구분</th><th>진료시간</th><th>접수 마감</th></tr></thead>
           <tbody>${slots.map(([day, cutoff], i) => `<tr><th scope="row">${day}</th><td>${escapeHtml(hours[i].replace(/^(오전|오후) /, ""))}</td><td>${cutoff}</td></tr>`).join("")}</tbody>
         </table>
         <p class="visit-break">평일 점심시간 12:20~14:00 · 토·일·공휴일은 점심시간 없이 진료합니다.</p>
@@ -49,25 +67,42 @@ export function firstVisitPage(source) {
       <img src="/assets/gallery/gallery-1f-05.webp" alt="부부한의원 1층 접수 데스크" width="1100" height="630">
     </section>
     <div class="visit-actions">${contactHtml}</div>
+    ${bookingHours(doc)}
     <section id="prepare"><h2>준비물</h2><div>
       <p>본인 확인을 위해 <strong>신분증</strong>을 챙겨 주세요.</p>
       <p>이전에 받은 검사 결과지나 MRI·CT·엑스레이 영상이 있다면 함께 가져오세요. 복용 중인 약이 있다면 진료 시 알려 주세요.</p>
     </div></section>
     <section id="steps"><h2>진료 절차</h2><div>
-      <ol>${steps.map(([symbol, label]) => `<li>${icon(symbol)}${label}</li>`).join("")}</ol>
+      <ol>${steps.map(([symbol, label], index) => `<li>
+        <span>${icon(symbol)}${label}</span>
+        ${index < steps.length - 1 ? icon("ArrowRight") : ""}
+      </li>`).join("")}</ol>
       <p>첫 방문도 보통 <strong>40~50분</strong> 정도 걸립니다. 대기 시간은 별도입니다.</p>
     </div></section>
     <section id="parking"><h2>오시는 길·주차</h2><div>
       <strong>목포시 옥암로 193, 1~4층</strong>
       <p>한의원 건너편 다이소 건물 주차장을 <strong>2시간 무료</strong>로 이용하실 수 있습니다. 수납할 때 차량 번호를 말씀해 주세요.</p>
-      ${directions.map(a => `<a class="visit-link" href="${escapeHtml(a.attribs.href)}" target="_blank" rel="noopener noreferrer">${DomUtils.textContent(a).trim()}${icon("ArrowUpRight")}</a>`).join("")}
+      <div class="map-actions">${directions.map(a => source.slice(a.startIndex, a.endIndex + 1).replace(/alt="[^"]*"/, 'alt=""')).join("")}</div>
     </div></section>
     <section><h2>비용·증명서</h2><div>
       ${info("nonpay", "비보험 수가 안내")}${info("cert", "증명서 발급 안내")}
     </div></section>
   </main>${popup}`;
+  const description = "목포 부부한의원의 접수 마감 시간, 예약 가능 시간, 의료진 진료 일정, 첫 방문 준비물, 진료 절차, 무료 주차와 비용을 확인하세요.";
   return withMobileNavigation(shell(source, {
-    title: "첫 방문 안내 · 목포 초진 접수시간과 주차", path, body, production: true,
-    description: "목포 부부한의원의 초진 접수 마감 시간, 의료진 진료 일정, 첫 방문 준비물, 진료 절차, 무료 주차와 비용을 확인하세요.",
+    title: "첫 방문 안내 · 목포 접수시간과 주차", path, body, description, production: true, desktopContact: true,
+    schema: {
+      "@context": "https://schema.org", "@type": "WebPage", "@id": url + "#webpage",
+      name: "첫 방문 안내", url, description, inLanguage: "ko-KR",
+      isPartOf: {"@id": "https://booboo.co.kr/#website"},
+      about: {"@id": "https://booboo.co.kr/#clinic"},
+      breadcrumb: {
+        "@type": "BreadcrumbList", "@id": url + "#breadcrumb",
+        itemListElement: [
+          {"@type": "ListItem", position: 1, name: "홈", item: "https://booboo.co.kr/"},
+          {"@type": "ListItem", position: 2, name: "첫 방문 안내", item: url},
+        ],
+      },
+    },
   }));
 }

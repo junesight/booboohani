@@ -33,7 +33,7 @@ test("all column views include exactly one bar without client-side injection", (
   const pages = [listPage(source, samplePosts(), new URL("http://localhost/health.html")), ...categories.map(([id]) => listPage(source, samplePosts(), new URL(`http://localhost/health.html?category=${id}`))), articlePage(source, samplePosts()[0])];
   for (const html of pages) {
     assert.equal(countBars(html), 1);
-    assert(html.includes('class="floating-actions mobile-contact-only"'));
+    assert.equal(html.includes('class="floating-actions mobile-contact-only"'), html.includes('class="health-article"'));
   }
 });
 
