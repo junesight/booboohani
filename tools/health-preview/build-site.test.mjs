@@ -67,7 +67,8 @@ test("production build generates indexable static category/detail pages, exclude
     for (const route of ["care-spine.html", "care-joint.html", "care-accident.html", "care-sports.html", "care-diet.html", "care-digestion.html", "care-women-children.html", "care-autonomic.html", "privacy.html", "health.html", "health/page/2.html", "health/category/pain-page-2.html", "health/fixture-1.html"]) {
       const page = await readFile(path.join(output, route), "utf8");
       assert.equal((page.match(/class="floating-actions\b/g) || []).length, 1, route);
-      assert(page.includes('class="floating-actions mobile-contact-only"'), route);
+      const listing = page.includes('class="health-list-page section"');
+      assert.equal(page.includes('class="floating-actions mobile-contact-only"'), !listing, route);
       assert(page.includes('src="/assets/floating-phone.png"'), route);
       assert.equal((page.match(/id="mobile-navigation"/g) || []).length, 1, route);
       assert(page.includes('<script src="/mobile-navigation.js" defer></script>'), route);
@@ -81,6 +82,29 @@ test("production build generates indexable static category/detail pages, exclude
     assert(privacy.includes('content="부부한의원 개인정보처리방침입니다. 개인정보의 수집·이용 목적, 보유기간, 제3자 제공 및 개인정보보호 책임자 연락처를 안내합니다."'));
     assert.equal(await readFile(path.join(output, verification), "utf8"), await readFile(new URL(`../../${verification}`, import.meta.url), "utf8"));
     const sitemap = new XMLParser().parse(await readFile(path.join(output, "sitemap.xml"), "utf8"));
+    const visit = await readFile(path.join(output, "first-visit.html"), "utf8");
+    assert.equal((visit.match(/class="floating-actions"/g) || []).length, 1);
+    assert(visit.includes("14:00 / 15:00 / 16:00 / 17:00"));
+    assert(visit.includes("평일 18:00 이후 야간 진료 시간에는 예약 없이 내원하시는 순서대로 진료합니다."));
+    assert(visit.includes('<meta property="og:type" content="website">'));
+    const schema = JSON.parse(visit.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.equal(schema["@type"], "WebPage");
+    assert.equal(schema.breadcrumb["@type"], "BreadcrumbList");
+    assert.deepEqual(schema.breadcrumb.itemListElement.map(entry => entry.item), [
+      "https://booboo.co.kr/", "https://booboo.co.kr/first-visit.html",
+    ]);
+    assert(sitemap.urlset.url.some(entry => entry.loc === "https://booboo.co.kr/first-visit.html"));
+    assert(visit.includes('rel="canonical" href="https://booboo.co.kr/first-visit.html"'));
+    for (const html of [home, list, article, visit]) {
+      assert.equal(html.split('href="/first-visit.html"').length - 1, html === home ? 3 : 2);
+    }
+    for (const id of ["booking", "prepare", "steps", "parking"]) {
+      assert(home.includes(`href="/first-visit.html#${id}"`));
+      assert(visit.includes(`id="${id}"`));
+    }
+    for (const text of ["12:05", "19:45", "13:45", "40~50분", "신분증", "2시간 무료", "article-schedule-modal", "비보험 수가 안내", "증명서 발급 안내"]) {
+      assert(visit.includes(text), text);
+    }
     assert(sitemap.urlset.url.some((entry) => entry.loc === "https://booboo.co.kr/care-spine.html"));
     assert(sitemap.urlset.url.some((entry) => entry.loc === "https://booboo.co.kr/health/fixture-1.html"));
     assert(!sitemap.urlset.url.some((entry) => entry.loc.includes("sample") || entry.loc.includes("fixture-20")));

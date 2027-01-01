@@ -516,8 +516,14 @@ h3 {
   padding-bottom: 2px;
 }
 
+.home-band {
+  display: flow-root;
+  background: #fffdfa;
+}
+
 .section,
 .section-grid,
+.visit-summary,
 .philosophy,
 .contact {
   width: min(1240px, calc(100% - 40px));
@@ -2158,7 +2164,7 @@ body.modal-open {
   align-items: center;
   justify-content: start;
   padding: 32px 24px;
-  background: rgba(22, 61, 50, 0.06);
+  background: rgba(22, 61, 50, 0.11);
   border: 1px solid rgba(22, 61, 50, 0.1);
   box-shadow: 0 8px 24px rgba(60, 50, 34, 0.04);
   transition:
@@ -2205,7 +2211,7 @@ body.modal-open {
 
 .method-card:hover {
   transform: translateY(-6px);
-  background: #ffffff;
+  background: rgba(22, 61, 50, 0.15);
   border-color: rgba(22, 61, 50, 0.32);
   box-shadow: 0 16px 40px rgba(22, 61, 50, 0.08);
 }
@@ -2774,7 +2780,7 @@ body.modal-open {
 }
 
 /* 위쪽 "지도 보기" 버튼만 아이콘을 아래쪽 "길찾기"와 수직 정렬 */
-.map-actions .button:nth-child(-n+2) .btn-content {
+.map-area .map-actions .button:nth-child(-n+2) .btn-content {
   transform: translateX(-0.5em);
 }
 
@@ -3678,6 +3684,7 @@ footer p {
 
   .section,
   .section-grid,
+  .visit-summary,
   .philosophy,
   .contact {
     width: calc(100% - 36px);
@@ -4832,4 +4839,143 @@ footer p {
   .site-header .brand small { font-size: 7px; }
   .site-header .social-links { gap: 5px; }
   .site-header .social-links a { width: 20px; height: 20px; }
+}
+
+/* First visit */
+.site-header > nav { flex-wrap: wrap; justify-content: flex-end; }
+.site-header > nav > a, .site-header .dropdown-trigger { white-space: nowrap; }
+@media (min-width: 769px) and (max-width: 1350px) {
+  .site-header > nav { gap: 8px 14px; font-size: 13px; }
+}
+.visit-page {
+  width: min(1120px, calc(100% - 40px));
+  margin: auto;
+}
+.visit-summary, .visit-page {
+  color: var(--green);
+  word-break: keep-all;
+}
+.visit-summary {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(4, 1fr);
+  align-items: center;
+  padding: clamp(32px, 4vw, 52px) 0;
+}
+.visit-summary .eyebrow { margin-bottom: 8px; }
+.visit-summary h2 { font-size: 26px; }
+.visit-summary > a {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 6px;
+  border-left: 1px solid var(--line);
+  text-decoration: none;
+}
+.visit-summary > a:hover strong, .visit-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.visit-summary > a span { font-size: 14px; color: #565e55; text-align: center; }
+.visit-summary > a svg, .visit-page li svg { width: 28px; height: 28px; stroke-width: 1.6; margin-bottom: 4px; }
+.visit-summary .visit-link, .visit-page .visit-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  margin: 10px 16px 0 0;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--green);
+  cursor: pointer;
+}
+.visit-page .visit-link[hidden] { display: none; }
+.visit-link svg, .visit-page summary svg { width: 18px; height: 18px; }
+.visit-page { padding-bottom: 76px; line-height: 1.7; }
+.visit-page, .health-list-page { padding-top: 62px; }
+.visit-page > .eyebrow, .health-page-heading .eyebrow { margin-bottom: 8px; line-height: 1.7; }
+.visit-page h1, .health-page-heading h1 { font-size: 44px; line-height: 1.22; }
+.visit-page h1 { margin: 0 0 32px; }
+.visit-page section {
+  display: grid;
+  grid-template-columns: 25% minmax(0, 1fr);
+  padding: 36px 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 134px;
+}
+.visit-page h2 { font-size: 24px; line-height: 1.45; }
+.visit-page p:not(.eyebrow) { color: var(--ink); margin: 6px 0 0; }
+.visit-page .visit-start { grid-template-columns: 1.1fr 1fr; gap: 4%; padding-bottom: 0; }
+.visit-start > img { width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 6px; }
+.visit-start table { width: 100%; border-collapse: collapse; text-align: center; margin-top: 22px; font-variant-numeric: tabular-nums; }
+.visit-start thead { background: var(--green); color: white; }
+.visit-start th, .visit-start td { padding: 9px 2px; border-bottom: 1px solid var(--line); }
+.visit-start td:last-child { background: var(--bg); font-weight: 800; }
+.visit-break { font-size: 14px; }
+.visit-booking h2 { padding-right: 20px; }
+.visit-booking dl { margin: 0 0 16px; font-variant-numeric: tabular-nums; }
+.visit-booking dl > div:first-child { padding-top: 0; }
+.visit-booking dl > div { display: flex; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.visit-booking dt { flex: 0 0 120px; font-weight: 700; }
+.visit-booking dd { margin: 0; }
+.visit-booking p:last-child { font-weight: 700; }
+@media (max-width: 520px) {
+  .visit-booking dl > div { display: block; }
+  .visit-booking dd { font-size: 14px; }
+}
+.visit-page .map-actions { max-width: 640px; margin-top: 20px; }
+@media (max-width: 359px) {
+  .visit-page .map-actions { grid-template-columns: 1fr; }
+}
+.visit-actions { display: flex; justify-content: center; gap: 14px; margin: 36px auto; }
+.visit-actions .button { width: 200px; min-height: 64px; gap: 8px; }
+.visit-actions .phone { background: var(--green); color: white; }
+.visit-actions .contact-phone-number { display: block; line-height: 1.25; }
+.visit-actions .naver { background: #03c75a; border-color: transparent; color: #062d1c; }
+.visit-actions .kakao { background: #f6d54a; border-color: transparent; color: #392d00; }
+.visit-page ol { display: flex; justify-content: space-between; padding: 0; margin: 0 0 22px; }
+.visit-page ol > li { display: flex; align-items: center; font-weight: 700; }
+.visit-page ol > li:not(:last-child) { flex: 1 0 auto; }
+.visit-page ol > li > span { display: grid; justify-items: center; gap: 4px; }
+.visit-page ol > li > svg { width: 22px; height: 22px; margin: 0 auto; color: var(--gold); }
+.visit-page summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 12px 0; font-weight: 700; }
+.visit-page details { border-bottom: 1px solid var(--line); }
+.visit-page details[open] summary svg { transform: rotate(180deg); }
+.visit-page details > div { overflow: auto; word-break: normal; }
+@media (max-width: 900px) {
+  .visit-summary { grid-template-columns: repeat(2, 1fr); gap: 18px 0; }
+  .visit-summary > div { grid-column: 1 / -1; }
+  .visit-summary > a:nth-child(even) { border: 0; }
+  .visit-summary > a span { font-size: 13px; }
+  .visit-page, .health-list-page { padding-top: 32px; }
+  .visit-page { padding-bottom: 48px; }
+  .visit-page h1, .health-page-heading h1 { font-size: 32px; }
+  .visit-page h1 { margin-bottom: 20px; }
+  .visit-page h2 { font-size: 21px; }
+  .visit-page section { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 26px 0; }
+  .visit-page .visit-start { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .visit-start > img { height: auto; max-height: 320px; }
+  .visit-start table { font-size: 14px; }
+  .visit-page ol > li { font-size: 14px; }
+  .visit-page li svg { width: 20px; height: 20px; margin: 0; }
+}
+@media (max-width: 520px) {
+  .visit-page ol { flex-direction: column; }
+  .visit-page ol > li { flex-direction: column; align-items: flex-start; font-size: 16px; }
+  .visit-page ol > li > span { display: flex; align-items: center; gap: 12px; }
+  .visit-page ol > li > svg { width: 20px; height: 18px; margin: 4px 0; transform: rotate(90deg); }
+}
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  .visit-actions { display: none; }
+  .visit-page .visit-start { padding-bottom: 26px; }
+}
+@media (min-width: 641px) and (max-width: 768px) {
+  .intro.section-grid { justify-items: start; text-align: left; }
+}
+@media (max-width: 640px) {
+  .visit-summary > div { text-align: center; }
+}
+@media (max-width: 359px) {
+  .visit-page h1, .health-page-heading h1 { font-size: 28px; }
+  .health-list-page .health-page-heading { gap: 8px; }
 }
