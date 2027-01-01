@@ -31,9 +31,6 @@ const nonpayCloseButtons = document.querySelectorAll("[data-nonpay-close]");
 const certModal = document.querySelector("#cert-modal");
 const certTrigger = document.querySelector("#cert-modal-trigger");
 const certCloseButtons = document.querySelectorAll("[data-cert-close]");
-const admissionModal = document.querySelector("#admission-modal");
-const admissionTrigger = document.querySelector("#admission-modal-trigger");
-const admissionCloseButtons = document.querySelectorAll("[data-admission-close]");
 const careCards = document.querySelectorAll(".care-card");
 const careCloseButtons = document.querySelectorAll("[data-care-close]");
 const carePrevButton = document.querySelector(".care-prev");
@@ -124,20 +121,10 @@ const galleryFloors = {
     { src: "assets/gallery/gallery-2f-15.webp", thumbnail: "assets/gallery/thumbs/gallery-2f-15.webp", caption: "치료실" },
   ],
   3: [
-    { src: "assets/gallery/gallery-3f-01.webp", thumbnail: "assets/gallery/thumbs/gallery-3f-01.webp", caption: "입원환자 면회 라운지" },
-    { src: "assets/gallery/gallery-3f-02.webp", thumbnail: "assets/gallery/thumbs/gallery-3f-02.webp", caption: "입원환자 면회 라운지" },
-    { src: "assets/gallery/gallery-3f-03.webp", thumbnail: "assets/gallery/thumbs/gallery-3f-03.webp", caption: "입원환자 면회 라운지" },
-    { src: "assets/gallery/gallery-3f-04.webp", thumbnail: "assets/gallery/thumbs/gallery-3f-04.webp", caption: "입원환자 면회 라운지" },
     { src: "assets/gallery/gallery-3f-05.webp", thumbnail: "assets/gallery/thumbs/gallery-3f-05.webp", caption: "사무실" },
     { src: "assets/gallery/gallery-3f-06.webp", thumbnail: "assets/gallery/thumbs/gallery-3f-06.webp", caption: "한약 조제실" },
     { src: "assets/gallery/gallery-3f-07.webp", thumbnail: "assets/gallery/thumbs/gallery-3f-07.webp", caption: "탕전실" },
     { src: "assets/gallery/gallery-3f-08.webp", thumbnail: "assets/gallery/thumbs/gallery-3f-08.webp", caption: "직원 식당" },
-  ],
-  4: [
-    { src: "assets/gallery/gallery-4f-01.webp", thumbnail: "assets/gallery/thumbs/gallery-4f-01.webp", caption: "입원실 로비" },
-    { src: "assets/gallery/gallery-4f-02.webp", thumbnail: "assets/gallery/thumbs/gallery-4f-02.webp", caption: "입원실(2인실)" },
-    { src: "assets/gallery/gallery-4f-03.webp", thumbnail: "assets/gallery/thumbs/gallery-4f-03.webp", caption: "입원실(4인실)" },
-    { src: "assets/gallery/gallery-4f-04.webp", thumbnail: "assets/gallery/thumbs/gallery-4f-04.webp", caption: "입원실 화장실" },
   ],
 };
 
@@ -562,7 +549,7 @@ function closeCareModal() {
   if (!careModal) return;
   activeCareCard = null;
   careModal.hidden = true;
-  const isAnyModalOpen = (modal && !modal.hidden) || (scheduleModal && !scheduleModal.hidden) || (adminModal && !adminModal.hidden) || (yakchimModal && !yakchimModal.hidden) || (hanyakModal && !hanyakModal.hidden) || (lindaModal && !lindaModal.hidden) || (gongjinModal && !gongjinModal.hidden) || (nonpayModal && !nonpayModal.hidden) || (certModal && !certModal.hidden) || (admissionModal && !admissionModal.hidden);
+  const isAnyModalOpen = (modal && !modal.hidden) || (scheduleModal && !scheduleModal.hidden) || (adminModal && !adminModal.hidden) || (yakchimModal && !yakchimModal.hidden) || (hanyakModal && !hanyakModal.hidden) || (lindaModal && !lindaModal.hidden) || (gongjinModal && !gongjinModal.hidden) || (nonpayModal && !nonpayModal.hidden) || (certModal && !certModal.hidden);
   if (!isAnyModalOpen) {
     document.body.classList.remove("modal-open");
   }
@@ -596,7 +583,7 @@ function openYakchimModal(card, isFromCare = false) {
 function closeYakchimModal() {
   if (!yakchimModal) return;
   yakchimModal.hidden = true;
-  const isAnyModalOpen = (modal && !modal.hidden) || (scheduleModal && !scheduleModal.hidden) || (adminModal && !adminModal.hidden) || (careModal && !careModal.hidden) || (hanyakModal && !hanyakModal.hidden) || (lindaModal && !lindaModal.hidden) || (gongjinModal && !gongjinModal.hidden) || (nonpayModal && !nonpayModal.hidden) || (certModal && !certModal.hidden) || (admissionModal && !admissionModal.hidden);
+  const isAnyModalOpen = (modal && !modal.hidden) || (scheduleModal && !scheduleModal.hidden) || (adminModal && !adminModal.hidden) || (careModal && !careModal.hidden) || (hanyakModal && !hanyakModal.hidden) || (lindaModal && !lindaModal.hidden) || (gongjinModal && !gongjinModal.hidden) || (nonpayModal && !nonpayModal.hidden) || (certModal && !certModal.hidden);
   if (!isAnyModalOpen) {
     document.body.classList.remove("modal-open");
   }
@@ -619,7 +606,7 @@ function openHanyakModal(card, isFromCare = false) {
 function closeHanyakModal() {
   if (!hanyakModal) return;
   hanyakModal.hidden = true;
-  const isAnyModalOpen = (modal && !modal.hidden) || (scheduleModal && !scheduleModal.hidden) || (adminModal && !adminModal.hidden) || (careModal && !careModal.hidden) || (yakchimModal && !yakchimModal.hidden) || (lindaModal && !lindaModal.hidden) || (gongjinModal && !gongjinModal.hidden) || (nonpayModal && !nonpayModal.hidden) || (certModal && !certModal.hidden) || (admissionModal && !admissionModal.hidden);
+  const isAnyModalOpen = (modal && !modal.hidden) || (scheduleModal && !scheduleModal.hidden) || (adminModal && !adminModal.hidden) || (careModal && !careModal.hidden) || (yakchimModal && !yakchimModal.hidden) || (lindaModal && !lindaModal.hidden) || (gongjinModal && !gongjinModal.hidden) || (nonpayModal && !nonpayModal.hidden) || (certModal && !certModal.hidden);
   if (!isAnyModalOpen) {
     document.body.classList.remove("modal-open");
   }
@@ -648,7 +635,7 @@ function openLindaModal(card, isFromCare = false) {
 function closeLindaModal() {
   if (!lindaModal) return;
   lindaModal.hidden = true;
-  const isAnyModalOpen = (modal && !modal.hidden) || (scheduleModal && !scheduleModal.hidden) || (adminModal && !adminModal.hidden) || (careModal && !careModal.hidden) || (yakchimModal && !yakchimModal.hidden) || (hanyakModal && !hanyakModal.hidden) || (gongjinModal && !gongjinModal.hidden) || (nonpayModal && !nonpayModal.hidden) || (certModal && !certModal.hidden) || (admissionModal && !admissionModal.hidden);
+  const isAnyModalOpen = (modal && !modal.hidden) || (scheduleModal && !scheduleModal.hidden) || (adminModal && !adminModal.hidden) || (careModal && !careModal.hidden) || (yakchimModal && !yakchimModal.hidden) || (hanyakModal && !hanyakModal.hidden) || (gongjinModal && !gongjinModal.hidden) || (nonpayModal && !nonpayModal.hidden) || (certModal && !certModal.hidden);
   if (!isAnyModalOpen) {
     document.body.classList.remove("modal-open");
   }
@@ -683,7 +670,7 @@ function openGongjinModal(card, isFromCare = false) {
 function closeGongjinModal() {
   if (!gongjinModal) return;
   gongjinModal.hidden = true;
-  const isAnyModalOpen = (modal && !modal.hidden) || (scheduleModal && !scheduleModal.hidden) || (adminModal && !adminModal.hidden) || (careModal && !careModal.hidden) || (yakchimModal && !yakchimModal.hidden) || (hanyakModal && !hanyakModal.hidden) || (lindaModal && !lindaModal.hidden) || (gongjinModal && !gongjinModal.hidden) || (nonpayModal && !nonpayModal.hidden) || (certModal && !certModal.hidden) || (admissionModal && !admissionModal.hidden);
+  const isAnyModalOpen = (modal && !modal.hidden) || (scheduleModal && !scheduleModal.hidden) || (adminModal && !adminModal.hidden) || (careModal && !careModal.hidden) || (yakchimModal && !yakchimModal.hidden) || (hanyakModal && !hanyakModal.hidden) || (lindaModal && !lindaModal.hidden) || (gongjinModal && !gongjinModal.hidden) || (nonpayModal && !nonpayModal.hidden) || (certModal && !certModal.hidden);
   if (!isAnyModalOpen) {
     document.body.classList.remove("modal-open");
   }
@@ -1312,38 +1299,6 @@ certCloseButtons.forEach((button) => {
   button.addEventListener("click", closeCertModal);
 });
 
-function openAdmissionModal() {
-  if (admissionModal) {
-    admissionModal.hidden = false;
-    document.body.classList.add("modal-open");
-    admissionModal.querySelector(".modal-close")?.focus();
-    pushModalState();
-  }
-}
-
-function closeAdmissionModal() {
-  if (!admissionModal) return;
-  admissionModal.hidden = true;
-  if (!isAnyModalOpen()) {
-    document.body.classList.remove("modal-open");
-  }
-
-  if (lastFocusedCard) {
-    lastFocusedCard.focus();
-    lastFocusedCard = null;
-  }
-  popModalStateIfNeeded();
-}
-
-admissionTrigger?.addEventListener("click", (e) => {
-  e.preventDefault();
-  openAdmissionModal();
-});
-
-admissionCloseButtons.forEach((button) => {
-  button.addEventListener("click", closeAdmissionModal);
-});
-
 carePrevButton?.addEventListener("click", () => {
   navigateCareModal(-1);
 });
@@ -1502,10 +1457,6 @@ document.addEventListener("keydown", (event) => {
     closeCertModal();
   }
 
-  if (event.key === "Escape" && admissionModal && !admissionModal.hidden) {
-    closeAdmissionModal();
-  }
-
   const promoModal = document.getElementById("promo-modal");
   if (event.key === "Escape" && promoModal && !promoModal.hidden) {
     closePromoModal();
@@ -1526,7 +1477,6 @@ function isAnyModalOpen() {
     (gongjinModal && !gongjinModal.hidden) ||
     (nonpayModal && !nonpayModal.hidden) ||
     (certModal && !certModal.hidden) ||
-    (admissionModal && !admissionModal.hidden) ||
     (promoModal && !promoModal.hidden)
   );
 }
@@ -1593,9 +1543,6 @@ function closeAllModals() {
   }
   if (certModal) {
     certModal.hidden = true;
-  }
-  if (admissionModal) {
-    admissionModal.hidden = true;
   }
   document.body.classList.remove("modal-open");
   

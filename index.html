@@ -413,10 +413,10 @@
         },
         {
           "@type": "Question",
-          "name": "입원 치료가 가능한가요? 병실 배정은 어떻게 되나요?",
+          "name": "치료 시간은 얼마나 걸리나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "네, 집중 치료를 위한 입원실을 운영하고 있습니다. 병실은 입원 당일의 병상 상황에 따라 순서대로 배정됩니다. 입원 시에는 본인 확인을 위한 신분증을 준비해 주셔야 합니다."
+            "text": "기본 치료는 보통 40~50분 정도 걸립니다. 상담이나 검사, 대기 시간에 따라 한의원에 머무는 시간은 더 길어질 수 있습니다."
           }
         },
         {
@@ -783,7 +783,7 @@
             <button class="method-detail-btn" type="button">☛ 공진단·경옥고 자세히 보기</button>
           </article>
           <article class="method-card">
-            <img src="assets/method-icon-08.webp" alt="집중 치료를 위한 쾌적한 원내 입원실 및 2인실 병상 운영" class="method-icon-img" width="1024" height="1024" loading="lazy" />
+            <img src="assets/method-icon-08.webp" alt="2층 회복관리실" class="method-icon-img" width="1024" height="1024" loading="lazy" />
             <h3>2층 회복관리실</h3>
             <ul>
               <li>기본 치료 후 몸이 이완된 상태에서 <strong>편안하게 머무를 수 있는 회복 공간</strong>입니다.</li>
@@ -920,7 +920,6 @@
           <button class="is-active" type="button" role="tab" aria-selected="true" data-floor="1">1F</button>
           <button type="button" role="tab" aria-selected="false" data-floor="2">2F</button>
           <button type="button" role="tab" aria-selected="false" data-floor="3">3F</button>
-          <button type="button" role="tab" aria-selected="false" data-floor="4">4F</button>
         </div>
         <div class="gallery-stage" aria-live="polite">
           <button class="gallery-arrow gallery-prev" type="button" aria-label="이전 사진">‹</button>
@@ -1164,11 +1163,8 @@
       </div>
     </section>
 
-    <!-- 입원/서류/비급여 팝업 안내 버튼 세트 -->
+    <!-- 서류/비급여 팝업 안내 버튼 세트 -->
     <div class="contact-info-buttons">
-      <a class="button info-btn" href="#" id="admission-modal-trigger">
-        <span>입퇴원 안내</span>
-      </a>
       <a class="button info-btn" href="#" id="cert-modal-trigger">
         <span>증명서 발급 안내</span>
       </a>
@@ -1215,9 +1211,9 @@
           </details>
 
           <details class="faq-item" name="faq-accordion">
-            <summary class="faq-question">입원 치료가 가능한가요? 병실 배정은 어떻게 되나요?</summary>
+            <summary class="faq-question">치료 시간은 얼마나 걸리나요?</summary>
             <div class="faq-answer">
-              <p>네, 집중 치료를 위한 입원실을 운영하고 있습니다. 병실은 <strong>입원 당일의 병상 상황에 따라 순서대로 배정</strong>됩니다. 입원 시에는 본인 확인을 위한 <strong>신분증</strong>을 준비해 주셔야 합니다.</p>
+              <p>기본 치료는 보통 <strong>40~50분</strong> 정도 걸립니다. 상담이나 검사, 대기 시간에 따라 한의원에 머무는 시간은 더 길어질 수 있습니다.</p>
             </div>
           </details>
         </div>
@@ -2001,8 +1997,6 @@
               <tr style="border-bottom: 1px solid var(--line);"><td style="padding: 10px 8px;">한방파스</td><td style="padding: 10px 8px; text-align: center;">1팩</td><td style="padding: 10px 8px; text-align: right;">4,000원</td></tr>
               <tr style="border-bottom: 1px solid var(--line);"><td style="padding: 10px 8px;">쿨링겔 (파스)</td><td style="padding: 10px 8px; text-align: center;">1개</td><td style="padding: 10px 8px; text-align: right;">10,000원</td></tr>
               <tr style="border-bottom: 1.5px solid var(--green);"><td style="padding: 10px 8px;">케네시오 테이핑</td><td style="padding: 10px 8px; text-align: center;">1롤</td><td style="padding: 10px 8px; text-align: right;">9,000원</td></tr>
-              <!-- 병실 -->
-              <tr style="border-bottom: 1.5px solid var(--green);"><td style="padding: 10px 8px; font-weight: 700; color: var(--green); vertical-align: middle; text-align: center;">병실</td><td style="padding: 10px 8px;">상급병실료 (2인실)</td><td style="padding: 10px 8px; text-align: center;">1일</td><td style="padding: 10px 8px; text-align: right;">40,000원</td></tr>
               <!-- 서류 발급 수수료 -->
               <tr style="border-bottom: 1px solid var(--line);"><td rowspan="14" style="padding: 10px 8px; font-weight: 700; color: var(--green); vertical-align: middle; text-align: center;">제증명<br>수수료</td><td style="padding: 10px 8px;">진단서(일반)</td><td style="padding: 10px 8px; text-align: center;">1부</td><td style="padding: 10px 8px; text-align: right;">20,000원</td></tr>
               <tr style="border-bottom: 1px solid var(--line);"><td style="padding: 10px 8px;">자동차보험 치료연장을 위한 추가진단서</td><td style="padding: 10px 8px; text-align: center;">1부</td><td style="padding: 10px 8px; text-align: right;">5,000원</td></tr>
@@ -2020,111 +2014,6 @@
               <tr style="border-bottom: 1px solid var(--line);"><td style="padding: 10px 8px;">진료비 세부산정내역서</td><td style="padding: 10px 8px; text-align: center;"></td><td style="padding: 10px 8px; text-align: right;">무료</td></tr>
             </tbody>
           </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- 입퇴원 안내 모달 -->
-    <div
-      class="yakchim-modal admission-modal"
-      id="admission-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="admission-modal-title"
-      hidden
-    >
-      <button class="modal-backdrop" type="button" data-admission-close aria-label="팝업 닫기"></button>
-      <div class="yakchim-modal-panel" style="width: min(720px, 100%);">
-        <button class="modal-close" type="button" data-admission-close aria-label="팝업 닫기">
-          ×
-        </button>
-        <div class="yakchim-modal-head">
-          <h2 id="admission-modal-title">입퇴원 안내</h2>
-        </div>
-        <div class="admission-modal-body" style="max-height: 60svh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 8px;">
-          <!-- 1. 입원안내 (절차) -->
-          <div class="admission-section" style="margin-bottom: 24px;">
-            <h3 style="color: var(--green); border-left: 3px solid var(--green); padding-left: 8px; font-weight: 700; margin-bottom: 12px; font-size: 15px;">입원안내</h3>
-            <ol class="admission-steps" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.35; list-style: none; margin: 0; padding: 0;">
-              <li style="background: rgba(22, 61, 50, 0.05); padding: 8px 2px 6px; border-radius: 6px; color: var(--green); display: flex; flex-direction: column; justify-content: flex-start; min-height: 54px;">
-                <span>- 1 -</span>
-                <span>입원 상담</span>
-              </li>
-              <li style="background: rgba(22, 61, 50, 0.05); padding: 8px 2px 6px; border-radius: 6px; color: var(--green); display: flex; flex-direction: column; justify-content: flex-start; min-height: 54px;">
-                <span>- 2 -</span>
-                <span>담당원장님의<br>입원 결정</span>
-              </li>
-              <li style="background: rgba(22, 61, 50, 0.05); padding: 8px 2px 6px; border-radius: 6px; color: var(--green); display: flex; flex-direction: column; justify-content: flex-start; min-height: 54px;">
-                <span>- 3 -</span>
-                <span>원무과에서<br>입원서약서 작성</span>
-              </li>
-              <li style="background: rgba(22, 61, 50, 0.05); padding: 8px 2px 6px; border-radius: 6px; color: var(--green); display: flex; flex-direction: column; justify-content: flex-start; min-height: 54px;">
-                <span>- 4 -</span>
-                <span>입원실 배정</span>
-              </li>
-              <li style="background: rgba(22, 61, 50, 0.05); padding: 8px 2px 6px; border-radius: 6px; color: var(--green); display: flex; flex-direction: column; justify-content: flex-start; min-height: 54px;">
-                <span>- 5 -</span>
-                <span>입원생활 안내</span>
-              </li>
-            </ol>
-          </div>
-
-          <!-- 2. 퇴원안내 (절차) -->
-          <div class="admission-section" style="margin-bottom: 24px;">
-            <h3 style="color: var(--green); border-left: 3px solid var(--green); padding-left: 8px; font-weight: 700; margin-bottom: 12px; font-size: 15px;">퇴원안내</h3>
-            <ol class="admission-steps" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.35; list-style: none; margin: 0; padding: 0;">
-              <li style="background: rgba(22, 61, 50, 0.05); padding: 8px 2px 6px; border-radius: 6px; color: var(--green); display: flex; flex-direction: column; justify-content: flex-start; min-height: 54px;">
-                <span>- 1 -</span>
-                <span>퇴원 상담</span>
-              </li>
-              <li style="background: rgba(22, 61, 50, 0.05); padding: 8px 2px 6px; border-radius: 6px; color: var(--green); display: flex; flex-direction: column; justify-content: flex-start; min-height: 54px;">
-                <span>- 2 -</span>
-                <span>담당원장님의<br>퇴원 결정(예고)</span>
-              </li>
-              <li style="background: rgba(22, 61, 50, 0.05); padding: 8px 2px 6px; border-radius: 6px; color: var(--green); display: flex; flex-direction: column; justify-content: flex-start; min-height: 54px;">
-                <span>- 3 -</span>
-                <span>원무과 정산<br>내용 전달</span>
-              </li>
-              <li style="background: rgba(22, 61, 50, 0.05); padding: 8px 2px 6px; border-radius: 6px; color: var(--green); display: flex; flex-direction: column; justify-content: flex-start; min-height: 54px;">
-                <span>- 4 -</span>
-                <span>외래진료일<br>예약 및 정산</span>
-              </li>
-              <li style="background: rgba(22, 61, 50, 0.05); padding: 8px 2px 6px; border-radius: 6px; color: var(--green); display: flex; flex-direction: column; justify-content: flex-start; min-height: 54px;">
-                <span>- 5 -</span>
-                <span>퇴원약 수령<br>및 귀가</span>
-              </li>
-            </ol>
-          </div>
-
-          <!-- 3. 상세 안내 테이블 -->
-          <div class="admission-section" style="margin-bottom: 12px;">
-            <h3 style="color: var(--green); border-left: 3px solid var(--green); padding-left: 8px; font-weight: 700; margin-bottom: 8px; font-size: 15px;">상세 안내</h3>
-            <table class="admission-table" style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; line-height: 1.6;">
-              <tbody>
-                <tr style="border-bottom: 1px solid var(--line);">
-                  <td style="padding: 10px 8px; font-weight: 700; width: 25%; color: var(--green); vertical-align: top;">병실 배정</td>
-                  <td style="padding: 10px 8px; color: #555a51; vertical-align: top;">입원 당일 병실이 결정되며, 재원하고 계신 분들이 희망병실로 전실 후, 잔여병상의 상황에 따라 순서대로 배정합니다.</td>
-                </tr>
-                <tr style="border-bottom: 1px solid var(--line);">
-                  <td style="padding: 10px 8px; font-weight: 700; color: var(--green); vertical-align: top;">필요 서류</td>
-                  <td style="padding: 10px 8px; color: #555a51; vertical-align: top;">입원약정서(보증인 1명), 신분증</td>
-                </tr>
-                <tr style="border-bottom: 1px solid var(--line);">
-                  <td style="padding: 10px 8px; font-weight: 700; color: var(--green); vertical-align: top;">퇴원 예고제</td>
-                  <td style="padding: 10px 8px; color: #555a51; vertical-align: top;">
-                    <ul style="margin: 0; padding-left: 16px; list-style-type: disc;">
-                      <li style="margin-bottom: 4px;">퇴원 시 일상 업무로 인한 혼잡을 피하고, 퇴원 약이나 서류 외 퇴원 준비를 원활히 하기 위해, 퇴원하기 하루 전에 담당 원장님 또는 간호사에게 퇴원 의사를 밝히는 퇴원 예고제를 실시하고 있습니다. (토요일 퇴원 예정이신 환자는 반드시 주중이나 1일 전에 상의하세요.)</li>
-                      <li>필요한 제증명 발급에 대해 제출용도와 매수를 미리 간호사실에 말씀하세요. 퇴원시 받아가실 수 있도록 도와드립니다.</li>
-                    </ul>
-                  </td>
-                </tr>
-                <tr style="border-bottom: 1px solid var(--line);">
-                  <td style="padding: 10px 8px; font-weight: 700; color: var(--green); vertical-align: top;">퇴원 약</td>
-                  <td style="padding: 10px 8px; color: #555a51; vertical-align: top;">퇴원 시 약을 준비해드리고, 탕약은 미리 준비된 경우 같이 드리지만, 그렇지 않은 경우 택배로 배송하여 드립니다. (간호사실에 택배신청을 하시면 됩니다)</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
         </div>
       </div>
     </div>

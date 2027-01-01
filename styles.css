@@ -792,7 +792,7 @@ h3 {
 
 .gallery-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-bottom: 20px;
   border: 1px solid rgba(22, 61, 50, 0.16);
   background: rgba(255, 250, 240, 0.7);
@@ -4381,7 +4381,7 @@ footer p {
 /* --- 예약 섹션 하단 팝업 버튼 세트 --- */
 .contact-info-buttons {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 12px;
   max-width: 520px; /* PC 버전은 520px 상태로 롤백 */
   width: min(520px, calc(100% - 40px));
@@ -4411,7 +4411,6 @@ footer p {
 
 @media (max-width: 768px) {
   .contact-info-buttons {
-    grid-template-columns: repeat(3, 1fr);
     gap: 6px;
     margin: 20px auto 48px;
     width: calc(100% - 60px); /* 여백을 더욱 넓혀서 모바일에서도 버튼 좌우폭을 더 감소 */
@@ -4423,57 +4422,6 @@ footer p {
     letter-spacing: -0.8px;
     line-height: 1.25;
     text-align: center;
-    word-break: keep-all;
-  }
-}
-
-/* --- 입퇴원 안내 팝업 스타일 보완 --- */
-.admission-modal .yakchim-modal-panel {
-  max-width: 720px;
-}
-
-.admission-modal-body::-webkit-scrollbar {
-  width: 6px;
-}
-.admission-modal-body::-webkit-scrollbar-track {
-  background: rgba(22, 61, 50, 0.05);
-  border-radius: 3px;
-}
-.admission-modal-body::-webkit-scrollbar-thumb {
-  background: var(--green);
-  border-radius: 3px;
-}
-
-.admission-table tbody tr:hover {
-  background-color: rgba(22, 61, 50, 0.03);
-}
-
-.admission-table td {
-  border-bottom: 1px solid var(--line);
-}
-
-@media (max-width: 768px) {
-  .admission-modal .yakchim-modal-panel {
-    padding: 36px 16px 24px;
-  }
-  
-  .admission-steps {
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 6px !important;
-    font-size: 11px !important;
-    letter-spacing: -0.5px !important;
-  }
-  
-  .admission-steps div {
-    padding: 8px 4px !important;
-  }
-  
-  .admission-table {
-    font-size: 12px !important;
-  }
-  
-  .admission-table td {
-    padding: 8px 4px !important;
     word-break: keep-all;
   }
 }
