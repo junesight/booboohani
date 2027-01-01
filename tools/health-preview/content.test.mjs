@@ -16,10 +16,20 @@ test("2027 New Year greeting popup is active while ended drama promotion remains
   assert(script.includes("promoHideUntil_2027_newyear"));
   assert(script.includes("closePromoModal"));
   assert(css.includes(".promo-modal-footer"));
-  for (const id of ["doctor-modal", "schedule-modal", "yakchim-modal", "hanyak-modal", "linda-modal", "gongjin-modal", "admission-modal", "cert-modal", "nonpay-modal"]) {
+  for (const id of ["doctor-modal", "schedule-modal", "yakchim-modal", "hanyak-modal", "linda-modal", "gongjin-modal", "cert-modal", "nonpay-modal"]) {
     assert(source.includes(`id="${id}"`), id);
   }
   assert((await readFile(new URL("../../assets/newyear-2027-popup.webp", import.meta.url))).length > 0);
+});
+
+test("outpatient homepage retains ten FAQs, the certificate fee and full address", async () => {
+  const script = await readFile(new URL("../../script.js", import.meta.url), "utf8");
+  const info = await readFile(new URL("../../llms.txt", import.meta.url), "utf8");
+  assert.doesNotMatch(source + script + info, /입원|입퇴원|병실|admission-modal|gallery-4f|gallery-3f-0[1-4]/);
+  assert.match(source, /입\(퇴원\) 확인서.*3,000원/);
+  assert.match(source, /옥암로 193, 1~4층/);
+  assert.equal(source.match(/class="faq-question"/g)?.length, 10);
+  assert.deepEqual([...source.matchAll(/data-floor="(\d+)"/g)].map(m => m[1]), ["1", "2", "3"]);
 });
 
 test("all seven categories and four labelled sample cards", () => {
