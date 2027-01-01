@@ -26,7 +26,7 @@ export function clinicPanel(source, escape) {
   const doctorHtml = doctors.map((doctor) => `<span data-name="${escape(doctor.attribs["data-name"])}" data-role="${escape(doctor.attribs["data-role"])}" data-image="${escape(doctor.attribs["data-image"])}"></span>`).join("");
   const sidebar = `<aside class="health-clinic-panel" aria-label="진료 및 예약 안내"><div class="health-clinic-sticky"><h2>${icon("Clock")}진료 시간</h2>${timeHtml}<button class="health-weekly-trigger" type="button" aria-haspopup="dialog" aria-controls="article-schedule-modal" hidden>${icon("CalendarDays")}의료진 주간 스케쥴</button><noscript><a href="/#home">의료진 주간 스케쥴 보기</a></noscript><div class="health-clinic-actions">${contactHtml}</div></div></aside>`;
   const popup = `<dialog class="health-schedule-dialog" id="article-schedule-modal" aria-labelledby="article-schedule-title"><div class="schedule-modal-panel"><button class="modal-close health-weekly-close" type="button" aria-label="진료 스케쥴 닫기" autofocus>${icon("X")}</button><div class="schedule-modal-head"><p class="eyebrow">Weekly Schedule</p><h2 id="article-schedule-title">주간 진료 스케쥴</h2><span id="schedule-modal-range"></span></div><div class="schedule-overview" id="schedule-overview" aria-live="polite"></div><button class="health-weekly-retry" type="button" hidden>${icon("RefreshCw")}다시 불러오기</button></div></dialog><div class="health-schedule-doctors" hidden>${doctorHtml}</div><script src="/article-schedule-engine.js" defer></script><script src="/article-clinic.js" defer></script>`;
-  return {sidebar, popup};
+  return {sidebar, popup, contactHtml, hours: nodes(hours, node => hasClass(node, "highlight-time")).map(text)};
 }
 
 // Reuse only the homepage's public schedule logic; never ship its admin/gallery code here.

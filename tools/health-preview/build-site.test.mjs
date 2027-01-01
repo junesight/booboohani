@@ -81,6 +81,19 @@ test("production build generates indexable static category/detail pages, exclude
     assert(privacy.includes('content="부부한의원 개인정보처리방침입니다. 개인정보의 수집·이용 목적, 보유기간, 제3자 제공 및 개인정보보호 책임자 연락처를 안내합니다."'));
     assert.equal(await readFile(path.join(output, verification), "utf8"), await readFile(new URL(`../../${verification}`, import.meta.url), "utf8"));
     const sitemap = new XMLParser().parse(await readFile(path.join(output, "sitemap.xml"), "utf8"));
+    const visit = await readFile(path.join(output, "first-visit.html"), "utf8");
+    assert(sitemap.urlset.url.some(entry => entry.loc === "https://booboo.co.kr/first-visit.html"));
+    assert(visit.includes('rel="canonical" href="https://booboo.co.kr/first-visit.html"'));
+    for (const html of [home, list, article, visit]) {
+      assert.equal(html.split('href="/first-visit.html"').length - 1, html === home ? 3 : 2);
+    }
+    for (const id of ["booking", "prepare", "steps", "parking"]) {
+      assert(home.includes(`href="/first-visit.html#${id}"`));
+      assert(visit.includes(`id="${id}"`));
+    }
+    for (const text of ["12:05", "19:45", "13:45", "40~50분", "신분증", "2시간 무료", "article-schedule-modal", "비보험 수가 안내", "증명서 발급 안내"]) {
+      assert(visit.includes(text), text);
+    }
     assert(sitemap.urlset.url.some((entry) => entry.loc === "https://booboo.co.kr/care-spine.html"));
     assert(sitemap.urlset.url.some((entry) => entry.loc === "https://booboo.co.kr/health/fixture-1.html"));
     assert(!sitemap.urlset.url.some((entry) => entry.loc.includes("sample") || entry.loc.includes("fixture-20")));

@@ -10,6 +10,7 @@ import {categories, categoryName, homeContent, publishedPosts, plainText, listin
 import {fetchShorts, normalizeShorts} from "./youtube-source.mjs";
 import {fetchSanityPosts, studioLinks} from "./sanity-source.mjs";
 import {scheduleEngine} from "./clinic-panel.mjs";
+import {firstVisitPage, visitSummary} from "./first-visit.mjs";
 import {withAnalytics, validateBeaconToken} from "./analytics.mjs";
 
 export const siteRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -55,12 +56,13 @@ export async function buildSite({posts, shorts, output = path.join(siteRoot, "di
   const homeCards = homeContent(articles, videos);
   if (!source.includes("<!-- HEALTH_CARDS_START -->")) throw new Error("Missing homepage article markers.");
   const home = source.replace(/<!-- HEALTH_CARDS_START -->[\s\S]*?<!-- HEALTH_CARDS_END -->/, `<!-- HEALTH_CARDS_START -->${homeCards}<!-- HEALTH_CARDS_END -->`);
-  await outputPage("index.html", withMobileContact(home, source));
+  await outputPage("index.html", withMobileContact(home.replace("<!-- FIRST_VISIT -->", visitSummary()), source));
+  await outputPage("first-visit.html", firstVisitPage(source));
   await outputFile(directory, "health-vendor/lucide.js", await readFile(path.join(siteRoot, "tools/health-preview/node_modules/lucide/dist/umd/lucide.min.js")));
 
   const searchData = articles.map((post, index) => ({id: post.id, title: post.title, category: post.category, categoryLabel: categoryName(post.category), coverThumb: post.coverThumb || post.cover, coverAlt: post.coverAlt, isNew: index < 3, searchText: `${post.title} ${plainText(post.html)}`}));
   const latestDate = (items) => [modified, ...items.map((post) => post.updatedAt)].sort().at(-1).slice(0, 10);
-  const addedUrls = [];
+  const addedUrls = [{loc: "https://booboo.co.kr/first-visit.html", lastmod: modified.slice(0, 10)}];
   for (const category of ["", ...categories.map(([id]) => id)]) {
     const selected = articles.filter((post) => !category || post.category === category);
     const count = Math.max(1, Math.ceil(selected.length / 8));

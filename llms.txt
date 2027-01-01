@@ -50,6 +50,8 @@
 
 ## 주요 문서 및 링크 (Main Resources)
 
+- [첫 방문 안내](https://booboo.co.kr/first-visit.html): 초진 접수 마감 시간, 준비물, 진료 절차 및 주차 안내
+
 - [개인정보처리방침 (Privacy Policy)](/privacy.html): 환자의 개인정보 수집 목적, 보유 기간(의료법 기준 10년) 및 권리 안내
 - [네이버 예약](https://booking.naver.com/booking/13/bizes/1260872): 온라인 예약 채널
 - [카카오톡 문의](http://pf.kakao.com/_VlVkG/chat): 실시간 카카오톡 채팅 상담
