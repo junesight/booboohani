@@ -4221,6 +4221,15 @@ footer p {
   transform: translateY(0);
 }
 
+/* Keep the anchor stable before and after the section fades in. */
+#health.scroll-reveal {
+  transform: none;
+  scroll-margin-top: clamp(-92px, 28px - 10vw, -44px);
+}
+@media (max-width: 768px) {
+  #health.scroll-reveal { scroll-margin-top: -92px; }
+}
+
 /* --- 비보험 수가 팝업 스타일 보완 --- */
 .nonpay-modal .yakchim-modal-panel {
   max-width: 720px; /* 기존 panel보다 적당한 너비로 제한 */
