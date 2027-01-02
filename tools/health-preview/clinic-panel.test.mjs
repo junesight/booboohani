@@ -56,6 +56,28 @@ test("clinic sidebar and schedule popup belong only to article pages, not home o
   assert(!source.includes('class="health-clinic-panel"'));
 });
 
+test("Sunday stays in the current week, profiles also fetch the following week across New Year", async () => {
+  const window = {};
+  const ranges = [];
+  class Sunday extends Date {
+    constructor(...args) { super(...(args.length ? args : [2026, 11, 27, 18])); }
+  }
+  vm.runInNewContext(scheduleEngine(script), {
+    window, Date: Sunday, URLSearchParams,
+    document: {querySelectorAll: () => [], getElementById: () => ({})},
+    fetch: async url => {
+      ranges.push(new URL(url).searchParams.getAll("date"));
+      return {ok: true, json: async () => []};
+    },
+  });
+  const engine = window.ClinicArticleSchedule;
+  await engine.load();
+  const {weeks} = await engine.loadProfile();
+  assert.deepEqual(ranges, [["gte.2026-12-21", "lte.2026-12-27"], ["gte.2026-12-21", "lte.2027-01-03"]]);
+  assert.equal(weeks[1][0], "2026-12-28");
+  assert.equal(engine.dateClass(weeks[1][4], 4), "is-sun-holiday");
+});
+
 test("failed schedule requests remain retryable instead of becoming a cached empty week", async () => {
   const window = {};
   let calls = 0;

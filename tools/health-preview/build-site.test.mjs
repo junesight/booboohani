@@ -82,6 +82,20 @@ test("production build generates indexable static category/detail pages, exclude
     assert(privacy.includes('content="부부한의원 개인정보처리방침입니다. 개인정보의 수집·이용 목적, 보유기간, 제3자 제공 및 개인정보보호 책임자 연락처를 안내합니다."'));
     assert.equal(await readFile(path.join(output, verification), "utf8"), await readFile(new URL(`../../${verification}`, import.meta.url), "utf8"));
     const sitemap = new XMLParser().parse(await readFile(path.join(output, "sitemap.xml"), "utf8"));
+    const doctors = sitemap.urlset.url.filter(entry => entry.loc.includes("/doctors/"));
+    assert.equal(doctors.length, 6);
+    for (const {loc} of doctors) {
+      const page = await readFile(path.join(output, new URL(loc).pathname), "utf8");
+      assert(page.includes('rel="canonical" href="' + loc + '"'));
+      assert(page.includes('href="' + new URL(loc).pathname + '" aria-current="page"'));
+      assert(page.includes("이번 주 진료 일정"));
+      assert(page.includes("다음 주 진료 일정"));
+      assert(page.includes("진료 및 예약 안내"));
+      assert(page.includes("오후 14:00 - 20:00"));
+      assert(page.includes('class="visit-actions"'));
+      assert(page.includes("doctor-schedule.js?v="));
+      assert.equal(page.includes('class="profile-papers"'), loc.endsWith("/kim-jun-hyun.html"));
+    }
     const visit = await readFile(path.join(output, "first-visit.html"), "utf8");
     assert.equal((visit.match(/class="floating-actions"/g) || []).length, 1);
     assert(visit.includes("14:00 / 15:00 / 16:00 / 17:00"));

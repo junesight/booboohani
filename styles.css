@@ -516,10 +516,19 @@ h3 {
   padding-bottom: 2px;
 }
 
+.home-main {
+  --home-white: #fffdfa;
+  background: var(--home-white);
+}
+
+.home-intro,
 .home-band {
   display: flow-root;
-  background: #fffdfa;
+  background: var(--bg);
 }
+
+.home-band > #location { padding-bottom: clamp(32px, 4vw, 56px); }
+.home-band > #contact { margin-bottom: 0; }
 
 .section,
 .section-grid,
@@ -610,7 +619,7 @@ h3 {
   flex-direction: column;
   justify-content: start;
   padding: 22px 18px;
-  background: var(--paper);
+  background: #f6efdf;
   border: 1px solid var(--line);
   box-shadow: 0 12px 36px rgba(60, 50, 34, 0.06);
   transition:
@@ -769,7 +778,7 @@ h3 {
 
 .doctor-info {
   padding: 24px 18px 26px;
-  background: rgba(255, 250, 240, 0.96);
+  background: #f6efdf;
 }
 
 .doctor-info p {
@@ -2164,7 +2173,7 @@ body.modal-open {
   align-items: center;
   justify-content: start;
   padding: 32px 24px;
-  background: rgba(22, 61, 50, 0.11);
+  background: rgba(22, 61, 50, 0.06);
   border: 1px solid rgba(22, 61, 50, 0.1);
   box-shadow: 0 8px 24px rgba(60, 50, 34, 0.04);
   transition:
@@ -2211,7 +2220,7 @@ body.modal-open {
 
 .method-card:hover {
   transform: translateY(-6px);
-  background: rgba(22, 61, 50, 0.15);
+  background: #ffffff;
   border-color: rgba(22, 61, 50, 0.32);
   box-shadow: 0 16px 40px rgba(22, 61, 50, 0.08);
 }
@@ -3426,7 +3435,7 @@ footer p {
   }
 
   .intro {
-    margin-bottom: 30px;
+    margin-bottom: 42px;
   }
 
   /* Contact / Reservation 모바일 스타일 리셋 */
@@ -4945,7 +4954,7 @@ footer p {
 @media (max-width: 900px) {
   .visit-summary { grid-template-columns: repeat(2, 1fr); gap: 18px 0; }
   .visit-summary > div { grid-column: 1 / -1; }
-  .visit-summary > a:nth-child(even) { border: 0; }
+  .visit-summary > :where(a:nth-child(even)) { border: 0; }
   .visit-summary > a span { font-size: 13px; }
   .visit-page, .health-list-page { padding-top: 32px; }
   .visit-page { padding-bottom: 48px; }
@@ -4978,4 +4987,53 @@ footer p {
 @media (max-width: 359px) {
   .visit-page h1, .health-page-heading h1 { font-size: 28px; }
   .health-list-page .health-page-heading { gap: 8px; }
+}
+
+/* Dock the homepage guide only when contact actions use the desktop layout. */
+@media (min-width: 769px) and (hover: hover) and (pointer: fine) {
+  html:has(.visit-summary) {
+    --visit-bar-height: 84px;
+    scroll-padding-bottom: var(--visit-bar-height);
+  }
+  body:has(.visit-summary) { padding-bottom: var(--visit-bar-height); }
+  body:has(.visit-summary) .footer-info-desktop { padding-right: 160px; }
+  body:has(.visit-summary) .floating-actions {
+    bottom: calc(var(--visit-bar-height) + 18px);
+  }
+  .home-band:has(> .visit-summary) {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 89;
+    background: var(--home-white);
+    box-shadow: 0 -4px 18px rgb(22 61 50 / 7%), inset 0 1px var(--line);
+  }
+  .home-intro .intro { margin-bottom: 0; padding-bottom: calc(clamp(36px, 5vw, 64px) + 24px); }
+  .visit-summary {
+    min-height: var(--visit-bar-height);
+    grid-template-columns: 1.1fr repeat(4, 1fr);
+    padding: 8px 0;
+    gap: 0;
+  }
+  .visit-summary > div { grid-column: auto; }
+  .visit-summary .eyebrow { display: none; }
+  .visit-summary h2 { font-size: 20px; }
+  .visit-summary .visit-link { margin: 4px 0 0; padding: 0; font-size: 14px; }
+  .visit-summary > a {
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-content: center;
+    justify-items: start;
+    gap: 0 14px;
+    padding: 0 6px;
+    border-left: 1px solid var(--line);
+  }
+  .visit-summary > a svg { grid-row: span 2; margin: 0; }
+  .visit-summary > a span { font-size: 13px; text-align: left; }
+}
+@media (min-width: 769px) and (max-width: 980px) and (hover: hover) and (pointer: fine) {
+  .visit-summary { grid-template-columns: 1.12fr 1fr .91fr .91fr 1.12fr; }
+  .visit-summary h2 { font-size: 18px; }
+  .visit-summary .visit-link, .visit-summary > a span { font-size: 12px; }
+  .visit-summary > a { column-gap: 6px; padding: 0 3px; font-size: 14px; }
+  .visit-summary > a svg { width: 20px; height: 20px; }
 }

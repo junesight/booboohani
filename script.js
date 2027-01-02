@@ -183,20 +183,7 @@ function formatDoctorDisplayName(name) {
 function getCurrentWeekDates() {
   const today = new Date();
   const day = today.getDay(); // 0 = 일요일, 1 = 월요일, ...
-  const hour = today.getHours();
-
-  let diff;
-  if (day === 0) {
-    // 일요일 오후 2시(14시) 이후에는 다음 주 스케쥴을 가져옴
-    if (hour >= 14) {
-      diff = 1;
-    } else {
-      diff = -6;
-    }
-  } else {
-    // 월요일~토요일은 이번 주 월요일 기준
-    diff = 1 - day;
-  }
+  const diff = day === 0 ? -6 : 1 - day;
 
   const monday = new Date(today);
   monday.setHours(0, 0, 0, 0);
@@ -207,7 +194,7 @@ function getCurrentWeekDates() {
 }
 
 function getDateColorClass(date, index, rows = []) {
-  const PUBLIC_HOLIDAYS_2026 = [
+  const PUBLIC_HOLIDAYS = [
     '2026-01-01',
     '2026-02-16',
     '2026-02-17',
@@ -229,9 +216,20 @@ function getDateColorClass(date, index, rows = []) {
     '2026-10-05',
     '2026-10-09',
     '2026-12-25',
+    // 우주항공청 2027년 월력요항
+    '2027-01-01',
+    '2027-02-06', '2027-02-07', '2027-02-08', '2027-02-09',
+    '2027-03-01',
+    '2027-05-01', '2027-05-03', '2027-05-05', '2027-05-13',
+    '2027-06-06',
+    '2027-07-17', '2027-07-19',
+    '2027-08-15', '2027-08-16',
+    '2027-09-14', '2027-09-15', '2027-09-16',
+    '2027-10-03', '2027-10-04', '2027-10-09', '2027-10-11',
+    '2027-12-25', '2027-12-27',
   ];
 
-  const isHoliday = PUBLIC_HOLIDAYS_2026.includes(date) || rows.some(
+  const isHoliday = PUBLIC_HOLIDAYS.includes(date) || rows.some(
     (row) =>
       row.date === date &&
       (row.status === "공휴일" ||
@@ -257,7 +255,7 @@ function getDateColorClass(date, index, rows = []) {
 function formatScheduleStatus(status) {
   const value = String(status || "").trim();
 
-  if (["휴무", "휴일", "공휴일", "휴원", "연차", "연차사용", "대체 필요", ""].includes(value)) {
+  if (["휴무", "휴일", "공휴일", "대체공휴일", "휴원", "연차", "연차사용", "대체 필요", ""].includes(value)) {
     return "휴진";
   }
 
@@ -272,8 +270,11 @@ async function fetchWeeklySchedules() {
   if (weeklyScheduleCache) return weeklyScheduleCache;
 
   const weekDates = getCurrentWeekDates();
-  const startDate = weekDates[0];
-  const endDate = weekDates[6];
+  weeklyScheduleCache = await fetchScheduleRange(weekDates[0], weekDates[6]);
+  return weeklyScheduleCache;
+}
+
+async function fetchScheduleRange(startDate, endDate) {
   const query = new URLSearchParams({
     select: "doctor_id,date,status",
     date: `gte.${startDate}`,
@@ -291,8 +292,7 @@ async function fetchWeeklySchedules() {
     throw new Error("스케쥴 데이터를 불러오지 못했습니다.");
   }
 
-  weeklyScheduleCache = await response.json();
-  return weeklyScheduleCache;
+  return response.json();
 }
 
 function renderWeeklySchedule(doctorId, rows = []) {
@@ -1088,13 +1088,6 @@ async function savePatientRecord() {
     }
   }
 }
-
-doctorCards.forEach((card) => {
-  card.addEventListener("click", (event) => {
-    event.preventDefault();
-    openDoctorModal(card);
-  });
-});
 
 closeButtons.forEach((button) => {
   button.addEventListener("click", closeDoctorModal);

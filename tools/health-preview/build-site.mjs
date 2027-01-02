@@ -10,6 +10,7 @@ import {categories, categoryName, homeContent, publishedPosts, plainText, listin
 import {fetchShorts, normalizeShorts} from "./youtube-source.mjs";
 import {fetchSanityPosts, studioLinks} from "./sanity-source.mjs";
 import {scheduleEngine} from "./clinic-panel.mjs";
+import {doctorPages} from "./doctor-pages.mjs";
 import {firstVisitPage, visitSummary} from "./first-visit.mjs";
 import {withAnalytics, validateBeaconToken} from "./analytics.mjs";
 
@@ -20,7 +21,7 @@ const outputFile = async (directory, relative, text) => {
   await writeFile(file, text);
 };
 const jsonScript = (value) => JSON.stringify(value).replaceAll("<", "\\u003c");
-const copyFiles = ["styles.css", "script.js", "health.css", "health-public.js", "health-carousel.js", "health-shorts.js", "mobile-navigation.js", "article-clinic.js", "article-toc.js", "clinic-analytics.js", "robots.txt", "llms.txt", "CNAME"];
+const copyFiles = ["styles.css", "script.js", "health.css", "health-public.js", "health-carousel.js", "health-shorts.js", "mobile-navigation.js", "article-clinic.js", "article-toc.js", "doctor-schedule.js", "clinic-analytics.js", "robots.txt", "llms.txt", "CNAME"];
 
 export async function buildSite({posts, shorts, output = path.join(siteRoot, "dist"), sourceCommit, sourceDate, copyAssets = true, analyticsToken = analytics.beaconToken} = {}) {
   validateBeaconToken(analyticsToken);
@@ -34,18 +35,20 @@ export async function buildSite({posts, shorts, output = path.join(siteRoot, "di
   const modified = sourceDate || execFileSync("git", ["log", "-1", "--format=%cI"], {cwd: siteRoot, encoding: "utf8"}).trim();
   const source = await readFile(path.join(siteRoot, "index.html"), "utf8");
   const assetVersions = new Map();
-  for (const file of ["styles.css", "script.js", "health.css", "health-carousel.js", "health-shorts.js", "health-public.js", "clinic-analytics.js"]) {
+  const engine = scheduleEngine(await readFile(path.join(siteRoot, "script.js"), "utf8"));
+  assetVersions.set("article-schedule-engine.js", createHash("sha256").update(engine).digest("hex").slice(0, 12));
+  for (const file of ["styles.css", "script.js", "health.css", "health-carousel.js", "health-shorts.js", "health-public.js", "doctor-schedule.js", "clinic-analytics.js"]) {
     assetVersions.set(file, createHash("sha256").update(await readFile(path.join(siteRoot, file))).digest("hex").slice(0, 12));
   }
   const outputPage = (relative, html) => outputFile(directory, relative, withAnalytics(html, analyticsToken).replace(
-    /(href|src)=(["'])(\/?(?:(?:styles|health)\.css|script\.js|health-(?:carousel|shorts|public)\.js|clinic-analytics\.js))(?:\?[^"']*)?\2/g,
+    /(href|src)=(["'])(\/?(?:(?:styles|health)\.css|script\.js|health-(?:carousel|shorts|public)\.js|(?:doctor-schedule|article-schedule-engine|clinic-analytics)\.js))(?:\?[^"']*)?\2/g,
     (_, attribute, quote, file) => `${attribute}=${quote}${file}?v=${assetVersions.get(file.replace(/^\//, ""))}${quote}`,
   ));
   await rm(directory, {recursive: true, force: true});
   await mkdir(directory, {recursive: true});
   if (copyAssets) await cp(path.join(siteRoot, "assets"), path.join(directory, "assets"), {recursive: true});
   for (const file of copyFiles) await cp(path.join(siteRoot, file), path.join(directory, file));
-  await outputFile(directory, "article-schedule-engine.js", scheduleEngine(await readFile(path.join(siteRoot, "script.js"), "utf8")));
+  await outputFile(directory, "article-schedule-engine.js", engine);
   for (const file of await readdir(siteRoot)) {
     if (file.endsWith(".html") && !["index.html", "health-editor.html"].includes(file)) {
       const html = await readFile(path.join(siteRoot, file), "utf8");
@@ -63,6 +66,10 @@ export async function buildSite({posts, shorts, output = path.join(siteRoot, "di
   const searchData = articles.map((post, index) => ({id: post.id, title: post.title, category: post.category, categoryLabel: categoryName(post.category), coverThumb: post.coverThumb || post.cover, coverAlt: post.coverAlt, isNew: index < 3, searchText: `${post.title} ${plainText(post.html)}`}));
   const latestDate = (items) => [modified, ...items.map((post) => post.updatedAt)].sort().at(-1).slice(0, 10);
   const addedUrls = [{loc: "https://booboo.co.kr/first-visit.html", lastmod: modified.slice(0, 10)}];
+  for (const page of doctorPages(source, true)) {
+    await outputPage(page.path.slice(1), page.html);
+    addedUrls.push({loc: "https://booboo.co.kr" + page.path, lastmod: modified.slice(0, 10)});
+  }
   for (const category of ["", ...categories.map(([id]) => id)]) {
     const selected = articles.filter((post) => !category || post.category === category);
     const count = Math.max(1, Math.ceil(selected.length / 8));
