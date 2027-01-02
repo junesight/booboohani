@@ -46,5 +46,8 @@ export function scheduleEngine(source) {
     }
   }
   for (const name of [...constants, ...functions]) if (!found.has(name)) throw new Error(`Missing homepage schedule symbol: ${name}`);
-  return `(() => {\n"use strict";\nconst doctorCards = document.querySelectorAll(".health-schedule-doctors > span");\nconst scheduleModalRange = document.getElementById("schedule-modal-range");\nconst scheduleOverview = document.getElementById("schedule-overview");\nlet weeklyScheduleCache = null;\nfunction openDoctorModal() { window.location.assign("/#doctors"); }\n${[...constants, ...functions].map((name) => found.get(name)).join("\n")}\nwindow.ClinicArticleSchedule = {load: fetchWeeklySchedules, render: renderScheduleOverview, reset: () => { weeklyScheduleCache = null; }};\n})();`;
+  return `(() => {\n"use strict";\nconst doctorCards = document.querySelectorAll(".health-schedule-doctors > span");\nconst scheduleModalRange = document.getElementById("schedule-modal-range");\nconst scheduleOverview = document.getElementById("schedule-overview");\nlet weeklyScheduleCache = null;\nfunction openDoctorModal() { window.location.assign("/#doctors"); }\n${[...constants, ...functions].map((name) => found.get(name)).join("\n")}\nwindow.ClinicArticleSchedule = {load: fetchWeeklySchedules,
+  dates: getCurrentWeekDates, doctorIds: doctorIdsByName, weekdays: DAY_LABELS,
+  formatStatus: formatScheduleStatus, formatDay: formatMonthDay,
+  render: renderScheduleOverview, reset: () => { weeklyScheduleCache = null; }};\n})();`;
 }

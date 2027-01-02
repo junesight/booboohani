@@ -1089,13 +1089,6 @@ async function savePatientRecord() {
   }
 }
 
-doctorCards.forEach((card) => {
-  card.addEventListener("click", (event) => {
-    event.preventDefault();
-    openDoctorModal(card);
-  });
-});
-
 closeButtons.forEach((button) => {
   button.addEventListener("click", closeDoctorModal);
 });

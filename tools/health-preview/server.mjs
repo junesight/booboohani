@@ -6,6 +6,7 @@ import { randomUUID, randomBytes } from "node:crypto";
 import sharp from "sharp";
 import { categories, samplePosts, publishedPosts, homeContent, listPage, articlePage, cleanBody, plainText, safeImage, withMobileContact } from "./content.mjs";
 import {fetchShorts} from "./youtube-source.mjs";
+import {doctorPages} from "./doctor-pages.mjs";
 import {scheduleEngine} from "./clinic-panel.mjs";
 import {fetchSanityPosts, studioLinks} from "./sanity-source.mjs";
 import settings from "../../health-config.json" with {type: "json"};
@@ -154,6 +155,11 @@ const server = http.createServer(async (req, res) => {
       const source = await readFile(path.join(root, "index.html"), "utf8");
       const posts = await readPosts();
       return send(res, 200, withMobileContact(source.replace(/<!-- HEALTH_CARDS_START -->[\s\S]*?<!-- HEALTH_CARDS_END -->/, `<!-- HEALTH_CARDS_START -->${homeContent(posts, await readShorts())}<!-- HEALTH_CARDS_END -->`), source), "text/html; charset=utf-8");
+    }
+    if (/^\/doctors\/[a-z-]+\.html$/.test(route)) {
+      const page = doctorPages(await readFile(path.join(root, "index.html"), "utf8")).find(p => p.path === route);
+      if (!page) throw fail(404, "페이지를 찾을 수 없습니다.");
+      return send(res, 200, req.method === "HEAD" ? "" : page.html, "text/html; charset=utf-8");
     }
     if (route === "/health.html") {
       const html = listPage(await readFile(path.join(root, "index.html"), "utf8"), await readPosts(), url, {shorts: await readShorts()});

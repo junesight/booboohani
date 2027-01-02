@@ -1,5 +1,45 @@
 /* Public columns share the clinic's typography and color tokens. */
 body.health-public { background: var(--bg-soft); }
+.doctor-page { width: min(1040px, 100% - 40px); margin: 0 auto; padding: 60px 0 80px; color: var(--green); }
+.profile-top, .profile-top a { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+.profile-top .eyebrow, .profile-title p { margin: 0; }
+.profile-top a { font-size: 14px; font-weight: 700; }
+.profile-top svg { width: 17px; }
+.doctor-page .profile-nav { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; margin: 18px 0 40px; border-block: 1px solid var(--line); }
+.profile-nav a { text-align: center; padding: 15px 0; font-size: 16px; font-weight: 600; }
+.profile-nav a:hover { background: var(--bg); }
+.profile-nav a[aria-current] { background: var(--green); color: white; }
+.profile-detail { display: grid; grid-template-columns: 36% minmax(0, 1fr); column-gap: 6%; row-gap: 30px; align-items: start; }
+.profile-detail > img { width: 100%; height: auto; grid-row: 1 / 4; }
+.profile-title p { color: #916b2d; font-weight: 700; }
+.doctor-page h1 { margin: 5px 0 0; font-size: 40px; line-height: 1.3; }
+.doctor-page h2 { font-size: 23px; line-height: 1.4; margin: 0 0 14px; }
+.profile-hours ul { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); list-style: none; padding: 0; margin: 0; text-align: center; font-size: 15px; }
+.profile-hours li { display: grid; grid-template-rows: auto auto 1fr; background: var(--paper); overflow-wrap: anywhere; }
+.profile-hours li + li { border-left: 1px solid var(--line); }
+.profile-hours time, .profile-hours span { background: var(--bg); padding-top: 9px; font-weight: 700; }
+.profile-hours span { padding: 2px 0 9px; font-size: 13px; }
+.profile-hours strong { padding: 12px 0; }
+.profile-hours .off strong { color: var(--muted); font-weight: 500; }
+.profile-hours button { margin-top: 10px; border: none; background: transparent; text-decoration: underline; color: inherit; cursor: pointer; }
+.profile-bio ul, .profile-papers ol { margin: 0; padding-left: 20px; line-height: 1.75; color: var(--ink); }
+.profile-bio li::marker, .profile-papers li::marker { color: var(--gold); }
+.profile-bio .bio-spacer { list-style: none; height: 12px; }
+.profile-papers { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.profile-papers li + li { margin-top: 12px; }
+@media (max-width: 768px) {
+  .doctor-page { padding-top: 28px; }
+  .doctor-page .profile-nav { grid-template-columns: repeat(3, 1fr); margin: 12px 0 24px; }
+  .profile-nav a { font-size: 14px; padding: 12px 0; }
+  .profile-detail { row-gap: 24px; align-items: center; }
+  .profile-detail > img { grid-row: auto; }
+  .profile-detail section { grid-column: 1 / -1; }
+  .doctor-page h1 { font-size: 26px; }
+  .doctor-page h2 { font-size: 20px; }
+  .profile-hours ul { font-size: 13px; }
+  .profile-bio ul, .profile-papers ol { font-size: 15px; }
+}
+
 /* Leave a clear right gutter for the fixed contact buttons. */
 @media (min-width: 769px) and (hover: hover), (min-width: 769px) and (pointer: fine) {
   .health-list-page, .visit-page {
