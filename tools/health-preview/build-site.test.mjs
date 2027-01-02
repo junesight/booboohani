@@ -88,7 +88,11 @@ test("production build generates indexable static category/detail pages, exclude
       const page = await readFile(path.join(output, new URL(loc).pathname), "utf8");
       assert(page.includes('rel="canonical" href="' + loc + '"'));
       assert(page.includes('href="' + new URL(loc).pathname + '" aria-current="page"'));
-      assert(page.includes("주간 진료 일정"));
+      assert(page.includes("이번 주 진료 일정"));
+      assert(page.includes("다음 주 진료 일정"));
+      assert(page.includes("진료 및 예약 안내"));
+      assert(page.includes("오후 14:00 - 20:00"));
+      assert(page.includes('class="visit-actions"'));
       assert(page.includes("doctor-schedule.js?v="));
       assert.equal(page.includes('class="profile-papers"'), loc.endsWith("/kim-jun-hyun.html"));
     }

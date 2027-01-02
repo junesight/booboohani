@@ -1,10 +1,12 @@
 import {DomUtils, parseDocument} from "htmlparser2";
+import {clinicPanel} from "./clinic-panel.mjs";
 import {escapeHtml, shell} from "./content.mjs";
-import {icon, withMobileNavigation} from "./navigation.mjs";
+import {withMobileNavigation} from "./navigation.mjs";
 
 const origin = "https://booboo.co.kr";
 
 export function doctorPages(source, production = false) {
+  const {timeHtml, contactHtml} = clinicPanel(source, escapeHtml);
   const doc = parseDocument(source);
   const byId = id => DomUtils.findOne(node => node.attribs.id === id, doc.children);
   const cards = DomUtils.findAll(node => node.attribs.class === "doctor-card", doc.children);
@@ -32,21 +34,33 @@ export function doctorPages(source, production = false) {
       },
     };
     const body = `<main class="doctor-page">
-      <div class="profile-top"><p class="eyebrow">MEDICAL TEAM</p><a href="/">${icon("House")} 홈으로</a></div>
+      <p class="eyebrow">MEDICAL TEAM</p>
       <nav class="profile-nav" aria-label="의료진 선택">
-        ${profiles.map(p => `<a href="${p.path}"${p.path === path ? ' aria-current="page"' : ""}>${escapeHtml(p.name)}</a>`).join("")}
+        ${profiles.map(p => `<a href="${p.path}"${p.path === path ? ' aria-current="page"' : ""}>
+          <strong>${escapeHtml(p.name.replace(/ 원장$/, ""))}</strong>
+          <span>${escapeHtml(p.role)}</span>
+        </a>`).join("")}
       </nav>
       <div class="profile-detail">
-        <img src="/${escapeHtml(photo)}" width="1200" height="1500" alt="${escapeHtml(name)} 프로필 사진">
         <div class="profile-title"><p>${escapeHtml(role)}</p><h1>${escapeHtml(name)}</h1></div>
-        <section class="profile-hours" data-doctor-name="${escapeHtml(name)}">
-          <h2>주간 진료 일정</h2>
-          <div aria-live="polite">일정을 불러오고 있습니다.</div>
-          <button type="button" hidden>다시 불러오기</button>
-        </section>
-        <section class="profile-bio"><h2>약력</h2><ul>${bio}</ul></section>
+        <div class="profile-background">
+          <section class="profile-bio"><h2>약력</h2><ul>${bio}</ul></section>
+          ${research?.attribs["data-doctor-name"] === name ? `<section class="profile-papers"><h2>연구 논문</h2><ol>${DomUtils.getInnerHTML(byId("modal-research-list"))}</ol></section>` : ""}
+          <section class="profile-booking">
+            <h2>진료 및 예약 안내</h2>
+            <div class="profile-times">${timeHtml}</div>
+            <div class="visit-actions">${contactHtml}</div>
+          </section>
+        </div>
+        <div class="profile-visit">
+          <img src="/${escapeHtml(photo)}" width="1200" height="1500" alt="${escapeHtml(name)} 프로필 사진">
+          <div class="profile-hours" data-doctor-name="${escapeHtml(name)}">
+            <section><h2>이번 주 진료 일정</h2><div aria-live="polite">일정을 불러오고 있습니다.</div></section>
+            <section><h2>다음 주 진료 일정</h2><div aria-live="polite">일정을 불러오고 있습니다.</div></section>
+            <button type="button" hidden>다시 불러오기</button>
+          </div>
+        </div>
       </div>
-      ${research?.attribs["data-doctor-name"] === name ? `<section class="profile-papers"><h2>연구 논문</h2><ol>${DomUtils.getInnerHTML(byId("modal-research-list"))}</ol></section>` : ""}
     </main>
     <script defer src="/article-schedule-engine.js"></script>
     <script defer src="/doctor-schedule.js"></script>`;
