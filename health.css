@@ -80,20 +80,30 @@ body.health-public { background: var(--bg-soft); }
   .profile-hours strong span { font-size: 12px; text-wrap: balance; }
 }
 @media (max-width: 768px) {
-  .doctor-page { padding-top: 28px; }
+  .doctor-page { padding-top: 28px; container-type: inline-size; }
   .doctor-page .profile-nav { grid-template-columns: repeat(3, 1fr); margin: 12px 0 24px; }
-  .profile-nav a { font-size: 18.67px; padding: 10px 0; }
-  .profile-nav a span { font-size: 14px; }
-  .profile-detail { grid-template-columns: 36% minmax(0, 1fr); grid-template-rows: auto; row-gap: 24px; align-items: center; }
-  .profile-visit { display: contents; }
+  .profile-nav a { font-size: 16px; padding: 10px 0; }
+  .profile-nav a span { font-size: 12px; }
+  /* Match the first row to the 4:5 portrait, independently of the biography length. */
+  .profile-detail { grid-template-columns: 36% minmax(0, 1fr); grid-template-rows: 45cqw auto; gap: 12px 5%; }
+  .profile-visit, .profile-background { display: contents; }
   .profile-visit img { grid-area: 1 / 1; }
-  .profile-hours, .profile-background { grid-column: 1 / -1; }
-  .doctor-page h1 { font-size: 26px; }
+  .profile-title { grid-area: 2 / 1; text-align: center; font-size: 13px; }
+  .doctor-page h1 { font-size: 20px; }
+  .profile-bio { grid-area: 1 / 2 / 3 / 3; }
+  .profile-bio h2 { margin-bottom: 8px; }
+  .profile-bio ul { padding-left: 15px; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+  .profile-bio li + li { margin-top: 4px; }
+  .profile-bio .bio-spacer { height: 8px; }
+  .profile-hours, .profile-papers { grid-column: 1 / -1; margin-top: 12px; padding-top: 22px; border-top: 1px solid var(--line); }
   .doctor-page h2 { font-size: 20px; }
   .profile-hours ul { gap: 2px; font-size: 13px; }
   .profile-hours strong span { font-size: 12px; word-break: keep-all; }
   .profile-hours .night { word-break: normal; text-wrap: balance; }
-  .profile-bio ul, .profile-papers ol { font-size: 15px; }
+  .profile-papers ol { font-size: 15px; }
+}
+@media (max-width: 359px) {
+  .doctor-page h1 { font-size: 17px; }
 }
 
 /* Leave a clear right gutter for the fixed contact buttons. */

@@ -78,6 +78,8 @@ const scheduleTrigger = document.querySelector(".schedule-trigger");
 const scheduleModal = document.querySelector("#schedule-modal");
 const scheduleCloseButtons = document.querySelectorAll("[data-schedule-close]");
 const scheduleModalRange = document.querySelector("#schedule-modal-range");
+const scheduleWeekSwitch = document.querySelector("#schedule-week-switch");
+let activeSchedule = null;
 const scheduleOverview = document.querySelector("#schedule-overview");
 
 const SUPABASE_URL = "https://wfyuxxskwlczoyisdcmy.supabase.co";
@@ -255,7 +257,8 @@ function getDateColorClass(date, index, rows = []) {
 function formatScheduleStatus(status) {
   const value = String(status || "").trim();
 
-  if (["휴무", "휴일", "공휴일", "대체공휴일", "휴원", "연차", "연차사용", "대체 필요", ""].includes(value)) {
+  if (!value) return "미정";
+  if (["휴무", "휴일", "공휴일", "대체공휴일", "휴원", "연차", "연차사용", "대체 필요"].includes(value)) {
     return "휴진";
   }
 
@@ -295,8 +298,7 @@ async function fetchScheduleRange(startDate, endDate) {
   return response.json();
 }
 
-function renderWeeklySchedule(doctorId, rows = []) {
-  const weekDates = getCurrentWeekDates();
+function renderWeeklySchedule(doctorId, rows = [], weekDates = getCurrentWeekDates()) {
   const rowsByDate = new Map(
     rows
       .filter((row) => row.doctor_id === doctorId)
@@ -308,7 +310,7 @@ function renderWeeklySchedule(doctorId, rows = []) {
     ...weekDates.map((date, index) => {
       const item = document.createElement("div");
       const status = formatScheduleStatus(rowsByDate.get(date)?.status);
-      const isOff = status === "휴진";
+      const isOff = status === "휴진" || status === "미정";
       const isNight = status === "~8시";
       const colorClass = getDateColorClass(date, index, rows);
 
@@ -329,7 +331,7 @@ function renderWeeklySchedule(doctorId, rows = []) {
     ...weekDates.map((date, index) => {
       const item = document.createElement("div");
       const status = formatScheduleStatus(rowsByDate.get(date)?.status);
-      const isOff = status === "휴진";
+      const isOff = status === "휴진" || status === "미정";
       const isNight = status === "~8시";
 
       item.className = [
@@ -338,7 +340,7 @@ function renderWeeklySchedule(doctorId, rows = []) {
         isNight ? "is-night" : "",
       ].filter(Boolean).join(" ");
       item.innerHTML = `
-        <em>${isOff ? "휴진" : isNight ? "야간진료" : "진료"}</em>
+        <em>${isOff ? status : isNight ? "야간진료" : "진료"}</em>
         <span>${isOff ? "" : status}</span>
       `;
 
@@ -350,7 +352,7 @@ function renderWeeklySchedule(doctorId, rows = []) {
 function createSchedulePill(date, index, rowsByDate) {
   const item = document.createElement("div");
   const status = formatScheduleStatus(rowsByDate.get(date)?.status);
-  const isOff = status === "휴진";
+  const isOff = status === "휴진" || status === "미정";
   const isNight = status === "~8시";
 
   item.className = [
@@ -360,7 +362,7 @@ function createSchedulePill(date, index, rowsByDate) {
   ].filter(Boolean).join(" ");
   item.innerHTML = `
     <strong>${DAY_LABELS[index]}</strong>
-    <em>${isOff ? "휴진" : isNight ? "야간진료" : "진료"}</em>
+    <em>${isOff ? status : isNight ? "야간진료" : "진료"}</em>
     <span>${isOff ? "" : status}</span>
   `;
 
@@ -369,6 +371,10 @@ function createSchedulePill(date, index, rowsByDate) {
 
 async function loadDoctorWeeklySchedule(name) {
   const doctorId = doctorIdsByName[name];
+  if (activeSchedule && !scheduleModal.hidden) {
+    renderWeeklySchedule(doctorId, activeSchedule.rows, activeSchedule.dates);
+    return;
+  }
 
   modalScheduleRange.textContent = "";
   modalWeeklySchedule.innerHTML = "<span>스케쥴을 불러오는 중입니다.</span>";
@@ -381,8 +387,7 @@ async function loadDoctorWeeklySchedule(name) {
   }
 }
 
-function renderScheduleOverview(rows = []) {
-  const weekDates = getCurrentWeekDates();
+function renderScheduleOverview(rows = [], weekDates = getCurrentWeekDates()) {
   const headerRow = document.createElement("div");
   const headerSpacerPhoto = document.createElement("div");
   const headerSpacerMeta = document.createElement("div");
@@ -457,9 +462,28 @@ function renderScheduleOverview(rows = []) {
   );
 }
 
+function showScheduleWeek(next) {
+  const {current, rows} = activeSchedule;
+  activeSchedule.next = next;
+  activeSchedule.dates = next ? current.map(date => addDays(date, 7)) : current;
+  scheduleWeekSwitch.classList.toggle("show-current", next);
+  scheduleWeekSwitch.textContent = next ? "<< 이번주 스케쥴 보기" : "다음주 스케쥴 보기 >>";
+  renderScheduleOverview(rows, activeSchedule.dates);
+  scheduleWeekSwitch.hidden = false;
+}
+
+scheduleWeekSwitch?.addEventListener("click", () => {
+  showScheduleWeek(!activeSchedule.next);
+});
+
 async function openScheduleModal() {
   if (!scheduleModal) return;
 
+  const current = getCurrentWeekDates();
+  const request = {current};
+  activeSchedule = request;
+  scheduleWeekSwitch.hidden = true;
+  scheduleModalRange.textContent = "";
   scheduleModal.hidden = false;
   document.body.classList.add("modal-open");
   scheduleOverview.innerHTML = "<span>스케쥴을 불러오는 중입니다.</span>";
@@ -467,9 +491,11 @@ async function openScheduleModal() {
   pushModalState();
 
   try {
-    const rows = await fetchWeeklySchedules();
-    renderScheduleOverview(rows);
+    request.rows = await fetchScheduleRange(current[0], addDays(current[6], 7));
+    if (activeSchedule !== request || scheduleModal.hidden) return;
+    showScheduleWeek(false);
   } catch (error) {
+    if (activeSchedule !== request) return;
     scheduleOverview.innerHTML = "<span>스케쥴을 불러오지 못했습니다.</span>";
   }
 }
