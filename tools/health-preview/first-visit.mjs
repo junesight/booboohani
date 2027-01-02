@@ -14,7 +14,8 @@ const topics = [
 
 export function visitSummary() {
   return `<section class="visit-summary" aria-label="첫 방문 안내">
-    <div><p class="eyebrow">FIRST VISIT</p><h2>처음 오시나요?</h2>
+    <div><p class="eyebrow">FIRST VISIT</p>
+      <h2><span aria-hidden="true">🌿</span> 처음이라도 걱정 마세요.</h2>
       <a class="visit-link" href="${path}">첫 방문 안내 자세히 보기 ${icon("ArrowRight")}</a>
     </div>
     ${topics.map(([id, symbol, title, hint]) => `<a href="${path}#${id}">${icon(symbol)}<strong>${title}</strong><span>${hint}</span></a>`).join("")}
@@ -34,15 +35,26 @@ function bookingHours(doc) {
   }
   return `<section class="visit-booking"><h2>예약 가능 시간</h2><div>
     <dl>${rows.map(([day, times]) => `<div><dt>${escapeHtml(day)}</dt><dd>${escapeHtml(times)}</dd></div>`).join("")}</dl>
-    ${rules.map(rule => `<p>${escapeHtml(rule.children.map(child => child.name === "br" ? " " : DomUtils.textContent(child)).join(""))}</p>`).join("")}
+    ${rules.map(rule => {
+      const text = rule.children.map(child => child.name === "br" ? " " : DomUtils.textContent(child)).join("");
+      return `<p>${escapeHtml(text).replace("1시간 단위로 예약을 받고 있습니다.", "<u>$&</u>")}</p>`;
+    }).join("")}
   </div></section>`;
 }
 
 export function firstVisitPage(source) {
   const {popup, contactHtml, hours} = clinicPanel(source, escapeHtml);
   const doc = parseDocument(source, {withStartIndices: true, withEndIndices: true});
-  const directions = DomUtils.findAll(node => node.name === "a" && DomUtils.textContent(node).includes("지도 길찾기"), doc.children);
-  if (directions.length !== 2 || hours.length !== 3) throw new Error("Check homepage directions and clinic hours.");
+  const parking = DomUtils.findOne(node => node.attribs.id === "parking-actions", doc.children);
+  const directions = DomUtils.findAll(node => node.name === "a" && DomUtils.textContent(node).trim().endsWith("지도 길찾기"), doc.children);
+  if (!parking || directions.length !== 2 || hours.length !== 3) throw new Error("Check homepage directions and clinic hours.");
+  const clinicActions = directions.map(link => {
+    const button = link.cloneNode(true);
+    DomUtils.findOne(node => node.name === "img", button.children).attribs.alt = "";
+    const label = DomUtils.findOne(node => node.attribs.class === "btn-text", button.children);
+    label.firstChild.data += "(한의원)";
+    return DomUtils.getOuterHTML(button, {encodeEntities: "utf8"});
+  }).join("");
   const info = (name, label) => {
     const body = DomUtils.findOne(node => node.attribs.class === name + "-modal-body", doc.children);
     if (!body) throw new Error("Missing homepage " + name);
@@ -69,7 +81,7 @@ export function firstVisitPage(source) {
     <div class="visit-actions">${contactHtml}</div>
     ${bookingHours(doc)}
     <section id="prepare"><h2>준비물</h2><div>
-      <p>본인 확인을 위해 <strong>신분증</strong>을 챙겨 주세요.</p>
+      <p>본인 확인을 위해 <strong><u>신분증</u></strong>을 챙겨 주세요.</p>
       <p>이전에 받은 검사 결과지나 MRI·CT·엑스레이 영상이 있다면 함께 가져오세요. 복용 중인 약이 있다면 진료 시 알려 주세요.</p>
     </div></section>
     <section id="steps"><h2>진료 절차</h2><div>
@@ -79,10 +91,14 @@ export function firstVisitPage(source) {
       </li>`).join("")}</ol>
       <p>첫 방문도 보통 <strong>40~50분</strong> 정도 걸립니다. 대기 시간은 별도입니다.</p>
     </div></section>
-    <section id="parking"><h2>오시는 길·주차</h2><div>
+    <section id="directions"><h2>오시는 길</h2><div>
       <strong>목포시 옥암로 193, 1~4층</strong>
-      <p>한의원 건너편 다이소 건물 주차장을 <strong>2시간 무료</strong>로 이용하실 수 있습니다. 수납할 때 차량 번호를 말씀해 주세요.</p>
-      <div class="map-actions">${directions.map(a => source.slice(a.startIndex, a.endIndex + 1).replace(/alt="[^"]*"/, 'alt=""')).join("")}</div>
+      <ul><li>석현동 청호시장과 이마트 사이</li><li>다이소 건물 건너편, 꿀벌신협 옆</li></ul>
+      <div class="map-actions">${clinicActions}</div>
+    </div></section>
+    <section id="parking"><h2>주차 안내</h2><div>
+      <p>한의원 건너편 다이소 건물 주차장을 <strong>2시간 무료</strong>로 이용하실 수 있습니다. 수납하실 때 차량 번호를 말씀해 주세요.</p>
+      ${source.slice(parking.startIndex, parking.endIndex + 1)}
     </div></section>
     <section><h2>비용·증명서</h2><div>
       ${info("nonpay", "비보험 수가 안내")}${info("cert", "증명서 발급 안내")}

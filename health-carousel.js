@@ -16,6 +16,8 @@
     let inView = false;
     let resumeAt = 0;
     let period = 0;
+    let step = 0;
+    let alignCards = false;
     let position = 0;
     let last = 0;
     let layoutKey = "";
@@ -48,7 +50,8 @@
       if (key === layoutKey) return;
       layoutKey = key;
       const gap = parseFloat(style.columnGap);
-      const step = originals[0].getBoundingClientRect().width + gap;
+      step = originals[0].getBoundingClientRect().width + gap;
+      alignCards = columns === 3;
       period = step * cycle.length / rows;
       controls.hidden = originals.length <= rows * columns;
       track.querySelectorAll("[data-carousel-copy]").forEach((card) => { card.hidden = controls.hidden; });
@@ -76,10 +79,14 @@
     controls.addEventListener("click", (event) => {
       const button = event.target.closest("[data-carousel]");
       if (!button) return;
-      if (button.dataset.carousel === "pause") { paused = !paused; updateToggle(); }
-      else {
-        const step = originals[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).gap);
-        position = viewport.scrollLeft + (button.dataset.carousel === "next" ? step : -step);
+      if (!step) return;
+      const aligned = Math.round(viewport.scrollLeft / step) * step;
+      if (button.dataset.carousel === "pause") {
+        paused = !paused;
+        if (paused && alignCards) viewport.scrollLeft = aligned;
+        updateToggle();
+      } else {
+        position = (alignCards ? aligned : viewport.scrollLeft) + (button.dataset.carousel === "next" ? step : -step);
         if (position <= 0) position += period;
         if (position >= period * 2) position -= period;
         viewport.scrollLeft = position;

@@ -48,6 +48,7 @@ body.health-public { background: var(--bg-soft); }
   .profile-times .health-clinic-hours + .health-clinic-hours { border-left: 1px solid var(--line); }
   .profile-times .health-clinic-hours .highlight-title { font-size: 15px; margin-bottom: 4px; }
   .profile-times .health-clinic-hours .highlight-time { color: var(--ink); font-size: 17px; line-height: 1.5; }
+  .profile-times .highlight-time:not(.weekday-hours) { margin-block: auto; }
   .profile-times .health-clinic-hours .sub-text { margin: 0; font-size: 13px; color: #605d55; }
   .profile-booking .visit-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0 0; }
   .profile-booking .button { width: 100%; padding: 6px; font-size: 15px; }
@@ -133,10 +134,6 @@ body.health-public { background: var(--bg-soft); }
 .health-carousel-controls svg { width: 18px; height: 18px; }
 .health-carousel-controls button:hover { border-color: var(--green); }
 .health-carousel-viewport:focus-visible, .health-carousel-controls button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-@media (max-width: 768px) {
-  .health-carousel-track { --carousel-rows: 1; --carousel-columns: 2; grid-template-rows: auto; grid-auto-columns: calc((100cqw - 14px) / 2); gap: 14px; }
-  .health-carousel .health-card-copy { height: 174px; min-height: 174px; }
-}
 .health-card { min-width: 0; border: 1px solid var(--line); background: var(--paper); border-radius: 4px; overflow: hidden; transition: border-color .2s, box-shadow .2s; }
 .health-card:hover { border-color: var(--gold); box-shadow: 0 8px 24px #163d320c; }
 .health-card > a { display: flex; flex-direction: column; height: 100%; }
@@ -356,6 +353,13 @@ body.health-public { background: var(--bg-soft); }
   .health-card-copy { padding: 17px 13px 21px; min-height: 148px; }
   .health-card h3 { font-size: 16px; }
   .health-card .health-category { font-size: 12px; }
+  .health-carousel-track { --carousel-columns: 3; grid-auto-columns: calc((100cqw - 16px) / 3); gap: 8px; }
+  .health-carousel .health-card-copy { padding: 10px 7px; min-height: 110px; height: 110px; }
+  .health-carousel .health-card h3 { font-size: 14px; line-height: 1.45; word-break: normal; }
+  .health-carousel .health-category { margin-bottom: 5px; }
+  .health-carousel .health-new { top: 4px; right: 4px; padding: 2px 4px; font-size: 10px; }
+  .health-carousel .health-short-play { inset: auto 6px 6px auto; width: 26px; height: 26px; }
+  .health-carousel .health-short-play svg { width: 14px; height: 14px; }
   .health-page-heading { align-items: start; padding-bottom: 25px; }
   .health-categories { gap: 0 18px; }
   .health-categories a { font-size: 14px; }
