@@ -1419,8 +1419,11 @@
         </button>
         <div class="schedule-modal-head">
           <p class="eyebrow">Weekly Schedule</p>
-          <h2 id="schedule-modal-title">주간 진료 스케쥴</h2>
-          <span id="schedule-modal-range"></span>
+          <div class="schedule-week-heading">
+            <h2 id="schedule-modal-title">주간 진료 스케쥴</h2>
+            <button type="button" id="schedule-week-switch" aria-controls="schedule-overview" hidden>다음주 스케쥴 보기 &gt;&gt;</button>
+            <span id="schedule-modal-range" aria-live="polite"></span>
+          </div>
         </div>
         <div class="schedule-overview" id="schedule-overview" aria-live="polite">
           <span>스케쥴을 불러오는 중입니다.</span>
