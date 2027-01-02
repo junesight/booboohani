@@ -413,7 +413,8 @@ h3 {
   line-height: 1.6;
 }
 
-.hero-panel .weekday-hours .hour-digit {
+.hero-panel .weekday-hours .hour-digit,
+.profile-times .weekday-hours .hour-digit {
   display: inline-block;
   width: 0.6em;
   margin: 0;
@@ -3138,9 +3139,13 @@ footer p {
     white-space: normal;
   }
 
-  .care-list,
-  .doctor-board {
+  .care-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .doctor-board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 6px;
   }
 
   .gallery-thumbs {
@@ -3148,7 +3153,8 @@ footer p {
   }
 
   .doctor-card {
-    min-height: 430px;
+    min-height: 0;
+    grid-template-rows: auto auto;
   }
 
   .doctor-board:hover .doctor-card,
@@ -3159,7 +3165,23 @@ footer p {
   }
 
   .doctor-photo {
-    min-height: 320px;
+    min-height: 0;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+  }
+
+  .doctor-info {
+    padding: 10px 2px 12px;
+    text-align: center;
+  }
+
+  .doctor-info p {
+    font-size: 12px;
+    margin-bottom: 3px;
+  }
+
+  .doctor-info h3 {
+    font-size: 16px;
   }
 
   .modal-content {
@@ -3718,15 +3740,6 @@ footer p {
     margin-bottom: 4px;
   }
 
-  .care-list,
-  .doctor-board {
-    grid-template-columns: 1fr;
-  }
-
-  .doctor-board {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .care-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: 180px;
@@ -3789,14 +3802,6 @@ footer p {
 
   .care-card ul {
     display: none;
-  }
-
-  .doctor-card {
-    min-height: 320px;
-  }
-
-  .doctor-photo {
-    min-height: 230px;
   }
 
   .gallery-tabs button {
@@ -4901,6 +4906,7 @@ footer p {
 .visit-page .visit-link[hidden] { display: none; }
 .visit-link svg, .visit-page summary svg { width: 18px; height: 18px; }
 .visit-page { padding-bottom: 76px; line-height: 1.7; }
+.visit-page u { text-underline-offset: 3px; }
 .visit-page, .health-list-page { padding-top: 62px; }
 .visit-page > .eyebrow, .health-page-heading .eyebrow { margin-bottom: 8px; line-height: 1.7; }
 .visit-page h1, .health-page-heading h1 { font-size: 44px; line-height: 1.22; }
@@ -4932,8 +4938,36 @@ footer p {
   .visit-booking dl > div { display: block; }
   .visit-booking dd { font-size: 14px; }
 }
+.visit-page #directions ul { margin: 6px 0 0; padding-left: 20px; }
+.visit-page #directions li::marker { color: var(--gold); }
 .visit-page .map-actions { max-width: 640px; margin-top: 20px; }
-@media (max-width: 359px) {
+.location-group #parking-actions { max-width: 460px; gap: 8px; }
+.location-group #parking-actions .button { min-height: 42px; padding: 6px 8px; font-size: 14px; }
+.location-group #parking-actions .button-icon { width: 18px; height: 18px; }
+.location-group #parking-actions .btn-content { gap: 6px; }
+@media (min-width: 769px) {
+  .location-group #parking-actions { margin-left: 18px; width: calc(100% - 18px); }
+}
+@media (min-width: 769px) and (max-width: 1100px) {
+  .location-group #parking-actions { grid-template-columns: 1fr; width: 90%; }
+}
+@media (max-width: 540px), (min-width: 769px) and (max-width: 1100px) {
+  .location-group #parking-actions .button { min-height: 36px; padding-block: 4px; font-size: 13px; }
+}
+@media (max-width: 768px) {
+  .location-content { grid-template-columns: minmax(0, 1fr); }
+  .location-content > .map-area { grid-row: 1; }
+  .location-group #parking-actions { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 439px) {
+  .location-group #parking-actions .button { padding-inline: 2px; font-size: 12px; }
+  .location-group #parking-actions .btn-content { gap: 3px; }
+  .location-group #parking-actions .button-icon { width: 16px; height: 16px; }
+}
+@media (max-width: 369px) {
+  .location-group #parking-actions .button-icon { display: none; }
+}
+@media (max-width: 540px) {
   .visit-page .map-actions { grid-template-columns: 1fr; }
 }
 .visit-actions { display: flex; justify-content: center; gap: 14px; margin: 36px auto; }
@@ -4969,10 +5003,13 @@ footer p {
   .visit-page li svg { width: 20px; height: 20px; margin: 0; }
 }
 @media (max-width: 520px) {
-  .visit-page ol { flex-direction: column; }
-  .visit-page ol > li { flex-direction: column; align-items: flex-start; font-size: 16px; }
-  .visit-page ol > li > span { display: flex; align-items: center; gap: 12px; }
-  .visit-page ol > li > svg { width: 20px; height: 18px; margin: 4px 0; transform: rotate(90deg); }
+  .visit-page ol > li > span { gap: 7px; white-space: nowrap; }
+  .visit-page ol > li > span svg { width: 24px; height: 24px; }
+  .visit-page ol > li > svg { width: 16px; height: 16px; }
+}
+@media (max-width: 359px) {
+  .visit-page ol > li { font-size: 13px; }
+  .visit-page ol > li > svg { width: 14px; }
 }
 @media (max-width: 768px), (hover: none) and (pointer: coarse) {
   .visit-actions { display: none; }
@@ -4989,7 +5026,43 @@ footer p {
   .health-list-page .health-page-heading { gap: 8px; }
 }
 
-/* Dock the homepage guide only when contact actions use the desktop layout. */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  html:has(.visit-summary) {
+    --visit-strip: 46px;
+    --contact-height: calc(59px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(var(--contact-height) + var(--visit-strip));
+  }
+  body:has(.visit-summary) { padding-bottom: calc(var(--contact-height) + var(--visit-strip) + 7px); }
+  .visit-summary { grid-template-columns: repeat(2, 1fr); }
+  .visit-summary > div {
+    position: fixed;
+    inset: auto 0 var(--contact-height);
+    z-index: 89;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--visit-strip);
+    padding: 0 16px;
+    background: var(--home-white);
+    box-shadow: 0 -4px 16px rgb(22 61 50 / 9%), inset 0 1px var(--line);
+  }
+  .visit-summary .eyebrow { display: none; }
+  .visit-summary h2 { font-size: 16px; margin: 0; }
+  .visit-summary .visit-link { margin: 0; padding: 0; gap: 4px; font-size: 13px; }
+  .visit-summary .visit-link::after { content: ""; position: absolute; inset: 0; }
+}
+@media (max-width: 389px) {
+  .visit-summary > div { padding: 0 10px; }
+  .visit-summary h2 { font-size: 15px; }
+  .visit-summary .visit-link { font-size: 12px; gap: 2px; }
+  .visit-summary .visit-link svg { width: 15px; }
+}
+@media (max-width: 359px) {
+  .visit-summary > div { padding: 0 7px; }
+  .visit-summary h2 { font-size: 13px; }
+}
+
+/* Dock the full homepage guide above the desktop page edge. */
 @media (min-width: 769px) and (hover: hover) and (pointer: fine) {
   html:has(.visit-summary) {
     --visit-bar-height: 84px;
@@ -5010,11 +5083,11 @@ footer p {
   .home-intro .intro { margin-bottom: 0; padding-bottom: calc(clamp(36px, 5vw, 64px) + 24px); }
   .visit-summary {
     min-height: var(--visit-bar-height);
-    grid-template-columns: 1.1fr repeat(4, 1fr);
+    grid-template-columns: minmax(max-content, 1.1fr) repeat(4, 1fr);
     padding: 8px 0;
     gap: 0;
   }
-  .visit-summary > div { grid-column: auto; }
+  .visit-summary > div { grid-column: auto; justify-self: start; padding-right: 16px; text-align: right; }
   .visit-summary .eyebrow { display: none; }
   .visit-summary h2 { font-size: 20px; }
   .visit-summary .visit-link { margin: 4px 0 0; padding: 0; font-size: 14px; }
@@ -5030,10 +5103,14 @@ footer p {
   .visit-summary > a svg { grid-row: span 2; margin: 0; }
   .visit-summary > a span { font-size: 13px; text-align: left; }
 }
-@media (min-width: 769px) and (max-width: 980px) and (hover: hover) and (pointer: fine) {
-  .visit-summary { grid-template-columns: 1.12fr 1fr .91fr .91fr 1.12fr; }
+@media (min-width: 769px) and (max-width: 1100px) and (hover: hover) and (pointer: fine) {
+  .visit-summary { grid-template-columns: max-content 1fr .91fr .91fr 1.12fr; }
   .visit-summary h2 { font-size: 18px; }
   .visit-summary .visit-link, .visit-summary > a span { font-size: 12px; }
   .visit-summary > a { column-gap: 6px; padding: 0 3px; font-size: 14px; }
   .visit-summary > a svg { width: 20px; height: 20px; }
+}
+@media (min-width: 769px) and (max-width: 870px) and (hover: hover) and (pointer: fine) {
+  .visit-summary > a { grid-template-columns: auto; justify-items: center; }
+  .visit-summary > a svg { display: none; }
 }

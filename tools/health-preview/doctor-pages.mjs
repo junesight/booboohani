@@ -7,6 +7,8 @@ const origin = "https://booboo.co.kr";
 
 export function doctorPages(source, production = false) {
   const {timeHtml, contactHtml} = clinicPanel(source, escapeHtml);
+  const alignedHours = timeHtml.replace(/(오[전후] )\d{2}:\d{2} - \d{2}:\d{2}/g,
+    line => line.replace(/\d/g, '<span class="hour-digit">$&</span>'));
   const doc = parseDocument(source);
   const byId = id => DomUtils.findOne(node => node.attribs.id === id, doc.children);
   const cards = DomUtils.findAll(node => node.attribs.class === "doctor-card", doc.children);
@@ -48,7 +50,7 @@ export function doctorPages(source, production = false) {
           ${research?.attribs["data-doctor-name"] === name ? `<section class="profile-papers"><h2>연구 논문</h2><ol>${DomUtils.getInnerHTML(byId("modal-research-list"))}</ol></section>` : ""}
           <section class="profile-booking">
             <h2>진료 및 예약 안내</h2>
-            <div class="profile-times">${timeHtml}</div>
+            <div class="profile-times">${alignedHours}</div>
             <div class="visit-actions">${contactHtml}</div>
           </section>
         </div>
